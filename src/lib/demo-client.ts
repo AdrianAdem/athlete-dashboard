@@ -52,6 +52,8 @@ class DemoQuery implements PromiseLike<Result<unknown>> {
   private sort?: { column: string; ascending: boolean };
   private max?: number;
   private wantsSingle = false;
+  // maybeSingle: no row is a normal answer (null), not an error, as in supabase-js.
+  private allowsNone = false;
 
   private readonly table: string;
 
@@ -127,6 +129,7 @@ class DemoQuery implements PromiseLike<Result<unknown>> {
   }
 
   maybeSingle() {
+    this.allowsNone = true;
     return this.single();
   }
 
@@ -191,7 +194,7 @@ class DemoQuery implements PromiseLike<Result<unknown>> {
       const row = affected[0];
       return row
         ? { data: structuredClone(row), error: null }
-        : { data: null, error: { message: "No rows found" } };
+        : { data: null, error: this.allowsNone ? null : { message: "No rows found" } };
     }
     return { data: structuredClone(affected), error: null };
   }

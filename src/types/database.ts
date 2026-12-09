@@ -241,3 +241,10 @@ export interface ChatMessage {
   content: string;
   created_at: string;
 }
+
+/** Home screen layout; `widgets` is validated by normalizeLayout on read. */
+export interface DashboardLayout {
+  user_id: string;
+  widgets: unknown;
+  updated_at: string;
+}

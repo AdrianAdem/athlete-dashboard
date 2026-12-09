@@ -526,4 +526,5 @@ export const demoTables: Record<string, Record<string, unknown>[]> = {
   sport_todos: demoSportTodos,
   daily_todos: [],
   weekly_reports: [],
+  dashboard_layouts: [],
 };

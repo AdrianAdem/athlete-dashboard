@@ -1,0 +1,583 @@
+/* V5 design layer: Liquid Glass navigation and gradient widgets.
+   Glass only sits on the control layer (tab bar, header buttons); content is
+   full colour. Type scale 11 / 13 / 15 / 18 / 22 (≈1.2), display 30 off-scale.
+   Spacing unit 4px. */
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("../assets/fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("../assets/fonts/archivo-latin-ext-wdth-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Damped spring with a small overshoot, sampled for linear(). Only the
+     selection capsule uses it; Apple moves that on a spring. */
+  --spring: linear(
+    0,
+    0.06 4%,
+    0.22 9%,
+    0.45 15%,
+    0.68 22%,
+    0.86 30%,
+    0.97 38%,
+    1.03 46%,
+    1.045 54%,
+    1.035 63%,
+    1.015 74%,
+    1.004 86%,
+    1
+  );
+  --dur-spring: 540ms;
+  --dur-1: 160ms;
+  --dur-2: 420ms;
+  --dur-3: 680ms;
+
+  --tb-glass: rgba(34, 34, 40, 0.22);
+  --tb-ink: rgba(255, 255, 255, 0.92);
+  --tb-active: #6fb6ff;
+  --tb-label: 11px;
+  --marker: #ffe14d;
+  --mute: rgba(244, 244, 246, 0.56);
+  --w-radius: 30px;
+}
+
+/* ---------- Tab bar ---------- */
+.tb {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  width: min(352px, calc(100% - 32px));
+  translate: -50% 0;
+  z-index: 50;
+  animation: tb-in var(--dur-3) var(--ease-out) both;
+}
+@keyframes tb-in {
+  from {
+    translate: -50% 140%;
+    opacity: 0;
+  }
+}
+.tb-pill,
+.glass-btn {
+  position: relative;
+  border-radius: 999px;
+  background: var(--tb-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.8) brightness(1.06);
+  backdrop-filter: blur(14px) saturate(1.8) brightness(1.06);
+}
+.tb-pill {
+  height: 64px;
+  padding: 0 5px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.28),
+    0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: scale var(--dur-1) var(--ease-out);
+}
+/* Chromium gets real edge refraction; WebKit keeps the plain blur above. */
+.lg-refract .tb-pill {
+  backdrop-filter: url(#lg-pill) blur(14px) saturate(1.8) brightness(1.06);
+}
+/* Rim: an even hairline, a touch brighter along the top where light lands. */
+.tb-pill::after,
+.glass-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+/* Not positioned: tab offsets must stay relative to the pill. */
+.tb-row {
+  display: flex;
+  height: 100%;
+  align-items: center;
+}
+.tb-tab {
+  flex: 1;
+  height: 100%;
+  min-width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--tb-ink);
+  font-size: var(--tb-label);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.tb-tab:focus-visible {
+  outline: 2px solid var(--tb-active);
+  outline-offset: -4px;
+  border-radius: 999px;
+}
+/* At rest the capsule carries the selected tab: the base copy under it fades
+   out once the capsule has mostly arrived, the previous one fades back in at
+   once. Unselected clones sit pixel-exact on the base row, so travelling over
+   them never doubles an icon. */
+.tb-row:not(.tb-row--lens) .tb-tab {
+  transition: opacity 200ms var(--ease-out);
+}
+.tb-pill:not(.pressed) .tb-row:not(.tb-row--lens) .tb-tab.sel {
+  opacity: 0;
+  transition-delay: 180ms;
+}
+.tb-pill.pressed .tb-row:not(.tb-row--lens) .tb-tab.under {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+.tb-row--lens .tb-tab {
+  transition: color 280ms var(--ease-out);
+}
+.tb-row--lens .tb-tab.on {
+  color: var(--tb-active);
+  transition-delay: 120ms;
+}
+.tb-lens {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  z-index: 2;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.13);
+  pointer-events: none;
+  transition:
+    scale var(--dur-2) var(--ease-out),
+    background var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+.tb-lens.animate,
+.tb-lens.animate .tb-lens-shift,
+.tb-lens.animate .tb-lens-zoom {
+  transition:
+    translate var(--dur-spring) var(--spring),
+    transform-origin var(--dur-spring) var(--spring),
+    width var(--dur-spring) var(--spring),
+    scale var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out),
+    background var(--dur-2) var(--ease-out);
+}
+.tb-lens-shift {
+  position: absolute;
+  inset: -5px auto -5px 0;
+  width: calc(100% + 400px);
+}
+.tb-lens-zoom {
+  position: absolute;
+  inset: 0 auto 0 5px;
+  height: 100%;
+  width: var(--row-w, 342px);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.tb-lens-zoom .tb-row {
+  width: 100%;
+}
+.tb-lens-fringe {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+  box-shadow:
+    inset 2px 0 3px -1px rgba(255, 70, 130, 0.6),
+    inset -2px 0 3px -1px rgba(60, 180, 255, 0.65),
+    inset 0 2px 2px -1px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 3px -1px rgba(255, 255, 255, 0.45);
+  background: radial-gradient(100% 60% at 50% 0%, rgba(255, 255, 255, 0.22), transparent 60%);
+}
+/* Held or dragged: the capsule lifts out of the bar as a clear lens. */
+.tb-pill.pressed .tb-lens {
+  scale: 1.2 1.2;
+  background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(9px) brightness(1.12);
+  backdrop-filter: blur(9px) brightness(1.12);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+}
+.tb-pill.pressed .tb-lens-zoom {
+  transform: scale(1.06);
+}
+.tb-pill.pressed .tb-lens-fringe {
+  opacity: 1;
+}
+/* Scroll edge effect: content fades out under the bar so icons stay legible. */
+.tb-edge {
+  position: fixed;
+  inset: auto 0 0 0;
+  height: calc(104px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to top, #000 40%, transparent);
+  mask-image: linear-gradient(to top, #000 40%, transparent);
+}
+
+/* ---------- Interactive glass ---------- */
+.lg-touch {
+  --lx: 50%;
+  --ly: 50%;
+}
+.lg-touch > .lg-light {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    120px circle at var(--lx) var(--ly),
+    rgba(255, 255, 255, 0.28),
+    transparent 60%
+  );
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+.lg-touch.touching > .lg-light {
+  opacity: 1;
+  transition-duration: var(--dur-1);
+}
+.glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  min-width: 44px;
+  color: var(--tb-ink);
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  transition: scale var(--dur-1) var(--ease-out);
+}
+.glass-btn.touching {
+  scale: 1.08;
+}
+.glass-btn:focus-visible {
+  outline: 2px solid var(--tb-active);
+  outline-offset: 2px;
+}
+
+/* ---------- Widgets ---------- */
+/* The squircle clip-path cuts off any outer outline, so focus draws inside. */
+.w:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px #fff;
+}
+
+.w {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100%;
+  border-radius: var(--w-radius);
+  padding: 16px 16px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  text-align: left;
+  background: radial-gradient(70% 60% at 50% 55%, var(--deep) 0%, transparent 100%), var(--rim);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+/* Two blurred colour fields, a core hue and a neighbour hue, so the card
+   shifts colour like the references instead of carrying a flat ring. */
+.w::before,
+.w::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(28px);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.w::before {
+  width: 110%;
+  height: 70%;
+  left: -30%;
+  top: -20%;
+  background: radial-gradient(closest-side, var(--core), transparent);
+}
+.w::after {
+  width: 90%;
+  height: 75%;
+  left: 35%;
+  top: 50%;
+  background: radial-gradient(closest-side, var(--side), transparent);
+}
+.w-grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.w-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.w-title small {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+}
+.w-mid {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.w-num {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.w-num sup {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: -4px;
+}
+.w-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.56);
+}
+.w-foot span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w-scale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+}
+.w-go {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #04260f;
+  font-weight: 700;
+  font-size: 15px;
+  font-stretch: 110%;
+  white-space: nowrap;
+  flex: none;
+}
+
+/* Weight-plate colour code: 25 red, 20 blue, 15 yellow, 10 green; the rest are
+   neighbours. --rim is the saturated body, --deep the shadowed pocket behind
+   the numeral, --core/--side the two glow fields. */
+.w-red {
+  --rim: #c8142a;
+  --deep: #3a0208;
+  --core: #ff3a22;
+  --side: #ff5ca0;
+}
+.w-blue {
+  --rim: #1c46d8;
+  --deep: #030d3a;
+  --core: #3d7bff;
+  --side: #22d3ff;
+}
+.w-yellow {
+  --rim: #8c7a06;
+  --deep: #2a2200;
+  --core: #f2c21a;
+  --side: #b5e02a;
+}
+.w-green {
+  --rim: #0e7f3e;
+  --deep: #022412;
+  --core: #22c866;
+  --side: #cff24a;
+}
+.w-violet {
+  --rim: #6a2fd0;
+  --deep: #170640;
+  --core: #9a6bff;
+  --side: #ff6bd0;
+}
+.w-teal {
+  --rim: #0b8c92;
+  --deep: #02282e;
+  --core: #19c7c0;
+  --side: #3a7bff;
+}
+.w-orange {
+  --rim: #c2410c;
+  --deep: #3a1003;
+  --core: #ff8a1f;
+  --side: #ffd23f;
+}
+.w-slate {
+  --rim: #34343c;
+  --deep: #101014;
+  --core: #5a5a66;
+  --side: #7a7a88;
+}
+
+/* Loading: the widget's own shape and colour, breathing. */
+.w-skeleton {
+  animation: w-breathe 1.6s ease-in-out infinite;
+}
+.w-skeleton::before,
+.w-skeleton::after {
+  opacity: 0.35;
+}
+@keyframes w-breathe {
+  50% {
+    filter: brightness(0.8);
+  }
+}
+
+/* ---------- Edit mode ---------- */
+.w-slot {
+  position: relative;
+  transition: scale var(--dur-1) var(--ease-out);
+  touch-action: manipulation;
+}
+.w-slot[data-size="s"] {
+  aspect-ratio: 0.88;
+}
+.w-slot[data-size="m"] {
+  grid-column: span 2;
+  aspect-ratio: 1.9;
+}
+.w-slot[data-size="l"] {
+  grid-column: span 2;
+  aspect-ratio: 1.3;
+}
+.editing .w-slot {
+  animation: wiggle 1.1s ease-in-out infinite;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.editing .w-slot:nth-child(2n) {
+  animation-delay: -0.5s;
+}
+.editing .w-slot.dragging {
+  animation: none;
+  scale: 1.04;
+  z-index: 10;
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.5));
+}
+@keyframes wiggle {
+  0%,
+  100% {
+    rotate: -0.5deg;
+  }
+  50% {
+    rotate: 0.5deg;
+  }
+}
+.ed-badge {
+  position: absolute;
+  z-index: 3;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(240, 240, 245, 0.94);
+  color: #111;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  animation: badge-in var(--dur-2) var(--ease-out);
+}
+/* The visible badge is 28px; the hit area extends to 44px. */
+.ed-badge::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.ed-remove {
+  top: -8px;
+  left: -8px;
+}
+.ed-size {
+  bottom: 8px;
+  right: 8px;
+}
+@keyframes badge-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .tb-pill,
+  .glass-btn {
+    background: #1c1c20;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .tb-lens-fringe,
+  .tb-edge {
+    display: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .tb-pill,
+  .glass-btn {
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.6),
+      0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editing .w-slot,
+  .w-skeleton {
+    animation: none;
+  }
+  .tb,
+  .tb-lens,
+  .tb-lens * {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

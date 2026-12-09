@@ -263,6 +263,7 @@ export function SettingsPage() {
         "cardio_goals",
         "custom_foods",
         "garmin_health_data",
+        "dashboard_layouts",
         // Legacy table the app no longer writes, still holding data.
         "micronutrient_log",
       ];
