@@ -1,18 +1,14 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { PageHeader } from "@/components/glass/page-header";
 import { LEGAL } from "./legal-config";
 
 export function LegalLayout({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main className="mx-auto min-h-screen max-w-2xl px-5 py-8 pb-16">
-      <Link to="/" className="mb-6 inline-flex items-center gap-1 text-xs text-neutral-400">
-        <ArrowLeft className="h-3.5 w-3.5" /> Zurück
-      </Link>
-      <h1 className="mb-1 text-xl font-bold">{title}</h1>
-      <p className="mb-6 text-xs text-neutral-500">Stand: {LEGAL.updated}</p>
-      <div className="space-y-5 text-sm leading-relaxed text-neutral-300">{children}</div>
-      <nav className="mt-10 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-500">
+    <main className="mx-auto min-h-screen max-w-2xl px-4 pt-[env(safe-area-inset-top)] pb-16">
+      <PageHeader className="-mx-4" back="/" kicker={`Stand: ${LEGAL.updated}`} title={title} />
+      <div className="panel space-y-6 text-[15px] leading-relaxed text-white/80">{children}</div>
+      <nav className="mt-6 flex flex-wrap gap-x-5 px-1 text-[13px] leading-[44px] font-semibold text-[var(--mute)]">
         <Link to="/datenschutz">Datenschutz</Link>
         <Link to="/impressum">Impressum</Link>
         <Link to="/gesundheitshinweis">Gesundheitshinweis</Link>
@@ -24,7 +20,7 @@ export function LegalLayout({ title, children }: { title: string; children: Reac
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
-      <h2 className="text-sm font-semibold text-neutral-100">{title}</h2>
+      <h2 className="text-[17px] font-bold text-white">{title}</h2>
       {children}
     </section>
   );

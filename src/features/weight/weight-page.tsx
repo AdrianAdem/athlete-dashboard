@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { PageHeader } from "@/components/glass/page-header";
-import { Num } from "@/components/glass/num";
+import { Num, signed } from "@/components/glass/num";
 import { Trend } from "@/components/glass/instruments";
 import { matrixNumber } from "@/components/glass/dot-matrix-glyphs";
 import { WidgetCard } from "@/features/dashboard/widget-card";
@@ -263,16 +263,15 @@ export function WeightPage() {
               <WidgetCard
                 color="yellow"
                 title="Gewicht"
-                sub={new Date(last.date).toLocaleDateString("de-DE", {
+                sub={new Date(`${last.date}T12:00:00`).toLocaleDateString("de-DE", {
                   day: "numeric",
                   month: "long",
                 })}
                 foot={
                   <>
-                    <span>{logs.length} Einträge</span>
+                    <span>{logs.length === 1 ? "1 Eintrag" : `${logs.length} Einträge`}</span>
                     <span>
-                      {change > 0 ? "+" : change < 0 ? "−" : "±"}
-                      {matrixNumber(Math.abs(change), 1)} kg
+                      {signed(change)} kg / {range === "365" ? "1 J" : `${range} T`}
                     </span>
                   </>
                 }
@@ -282,7 +281,7 @@ export function WeightPage() {
                     text={matrixNumber(last.weight_kg, 1)}
                     unit="kg"
                     dot={7}
-                    label={`${last.weight_kg} Kilogramm`}
+                    label={`${matrixNumber(last.weight_kg, 1)} Kilogramm`}
                   />
                   <Trend values={logs.slice(-7).map((l) => l.weight_kg)} />
                 </div>

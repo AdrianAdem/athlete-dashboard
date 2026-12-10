@@ -92,7 +92,7 @@ export function TabRoutes({ activities }: { activities: CardioActivity[] }) {
   return (
     <div className="space-y-3">
       <div className="relative z-0 isolate h-[400px] rounded-xl overflow-hidden">
-        <div ref={mapRef} className="absolute inset-0 bg-neutral-900" />
+        <div ref={mapRef} className="absolute inset-0 bg-[#141312]" />
       </div>
       <p className="text-center text-[10px] text-neutral-600">
         {routeCount} {routeCount === 1 ? "Route" : "Routen"} auf der Karte

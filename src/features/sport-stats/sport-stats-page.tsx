@@ -92,7 +92,7 @@ function ExerciseDropdown({
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-72 overflow-hidden rounded-xl bg-neutral-800 shadow-xl">
+        <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-72 overflow-hidden rounded-2xl glass-sheet shadow-xl">
           <div className="flex items-center gap-2 border-b border-neutral-700 px-3 py-2">
             <Search className="h-4 w-4 text-neutral-500" />
             <input

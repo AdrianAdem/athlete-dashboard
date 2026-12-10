@@ -37,7 +37,7 @@ export function PageHeader({
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
           {kicker && <p className="mb-1.5 text-[13px] font-medium text-[var(--mute)]">{kicker}</p>}
-          <h1 className="text-[32px] leading-[0.95] font-black tracking-[-0.03em] [font-stretch:125%]">
+          <h1 className="text-[32px] leading-[0.95] font-black tracking-[-0.03em] break-words hyphens-auto [font-stretch:125%]">
             {title}
           </h1>
         </div>

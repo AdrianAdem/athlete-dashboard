@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { GlassButton } from "@/components/glass/glass-button";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Play, Pause, Square, Flag, MapPin, Clock, Gauge, Mountain, ArrowLeft } from "lucide-react";
 import L from "leaflet";
@@ -438,24 +439,25 @@ export function LiveTrainingPage() {
 
         {/* Back button overlay */}
         {state === "ready" && (
-          <button
-            onClick={() => navigate("/ausdauer")}
-            className="absolute top-4 left-4 z-[1000] rounded-lg bg-neutral-900/80 p-2 backdrop-blur-sm active:scale-95"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
+          <div className="absolute top-[max(env(safe-area-inset-top),16px)] left-4 z-[1000]">
+            <GlassButton aria-label="Zurück" className="w-11" onClick={() => navigate("/ausdauer")}>
+              <ArrowLeft className="h-5 w-5" aria-hidden />
+            </GlassButton>
+          </div>
         )}
 
         {/* GPS status */}
         {gpsError && (
-          <div className="absolute top-4 right-4 z-[1000] rounded-lg bg-red-500/20 px-3 py-1.5 text-xs text-red-400 backdrop-blur-sm">
+          <div className="absolute top-[max(env(safe-area-inset-top),16px)] right-4 z-[1000] rounded-lg bg-red-500/20 px-3 py-1.5 text-xs text-red-400 backdrop-blur-sm">
             GPS: {gpsError}
           </div>
         )}
 
         {/* Activity type badge */}
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] rounded-full bg-neutral-900/80 px-3 py-1 text-xs font-medium backdrop-blur-sm">
-          {ACTIVITY_TYPES.find((t) => t.key === activityType)?.icon} {activityLabel}
+        <div className="absolute top-[max(env(safe-area-inset-top),16px)] left-1/2 z-[1000] -translate-x-1/2">
+          <div className="glass-btn px-4 text-[13px] font-semibold">
+            {ACTIVITY_TYPES.find((t) => t.key === activityType)?.icon} {activityLabel}
+          </div>
         </div>
       </div>
 
@@ -573,7 +575,7 @@ export function LiveTrainingPage() {
             <div className="flex w-full gap-3">
               <button
                 onClick={() => navigate("/ausdauer")}
-                className="flex-1 rounded-xl bg-neutral-800 py-3.5 text-sm font-medium active:scale-[0.98]"
+                className="h-12 flex-1 rounded-full bg-neutral-800 text-[15px] font-semibold active:scale-[0.98]"
               >
                 Verwerfen
               </button>
@@ -590,7 +592,7 @@ export function LiveTrainingPage() {
 
         {/* Finished: laps summary */}
         {state === "finished" && laps.length > 0 && (
-          <div className="mt-4 rounded-xl bg-neutral-900 p-3">
+          <div className="panel mt-4">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 mb-2">
               Runden
             </p>
@@ -624,13 +626,20 @@ function StatBlock({
   large?: boolean;
 }) {
   return (
-    <div className="rounded-xl bg-neutral-900 p-3">
+    <div className="panel !p-3">
       <div className="flex items-center gap-1.5 mb-1">
         {icon}
         <span className="text-[10px] text-neutral-500">{label}</span>
       </div>
       <div className="flex items-baseline gap-0.5">
-        <span className={cn("font-bold tabular-nums", large ? "text-2xl" : "text-lg")}>
+        <span
+          className={cn(
+            "font-bold tabular-nums",
+            large
+              ? "text-[34px] font-black [font-stretch:125%]"
+              : "text-xl font-black [font-stretch:125%]",
+          )}
+        >
           {value}
         </span>
         {unit && <span className="text-xs text-neutral-500">{unit}</span>}

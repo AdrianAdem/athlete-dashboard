@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/glass/page-header";
 import { GlassButton } from "@/components/glass/glass-button";
-import { Num } from "@/components/glass/num";
+import { Num, signed } from "@/components/glass/num";
 import { matrixNumber } from "@/components/glass/dot-matrix-glyphs";
 import { WidgetCard } from "@/features/dashboard/widget-card";
 import { useNavigate } from "react-router-dom";
@@ -89,11 +89,7 @@ function WeekDashboard({ activities }: { activities: CardioActivity[] }) {
         sub={`${weekCount} Aktivität${weekCount !== 1 ? "en" : ""} · ${formatDuration(weekTime)}`}
         foot={
           <>
-            <span>
-              {prevKm > 0
-                ? `${diff >= 0 ? "+" : "−"}${Math.abs(diff).toFixed(1).replace(".", ",")} km zur Vorwoche`
-                : "Erste Woche"}
-            </span>
+            <span>{prevKm > 0 ? `${signed(diff)} km zur Vorwoche` : "Vorwoche: 0 km"}</span>
             {avgPace && <span>{formatPace(avgPace)} /km</span>}
           </>
         }
@@ -103,7 +99,7 @@ function WeekDashboard({ activities }: { activities: CardioActivity[] }) {
             text={matrixNumber(weekKm, 1)}
             unit="km"
             dot={7}
-            label={`${weekKm.toFixed(1)} Kilometer diese Woche`}
+            label={`${matrixNumber(weekKm, 1)} Kilometer diese Woche`}
           />
           {/* Daily distance, Monday to Sunday; today carries the yellow marker */}
           <div className="flex h-9 w-full items-end gap-1.5" aria-hidden="true">
@@ -242,7 +238,7 @@ function LazyRouteMap({
       <div
         ref={containerRef}
         onClick={onClick}
-        className="absolute inset-0 cursor-pointer bg-neutral-900"
+        className="absolute inset-0 cursor-pointer bg-[#141312]"
       />
     </div>
   );
@@ -641,7 +637,7 @@ export function AusdauerPage() {
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
               className={cn(
-                "h-9 flex-1 rounded-full text-[13px] font-semibold transition-colors",
+                "h-11 flex-1 rounded-full text-[13px] font-semibold transition-colors",
                 activeTab === tab.key ? "bg-[#f3f0ea] text-[#0c0b0a]" : "text-white/60",
               )}
             >
@@ -676,7 +672,7 @@ export function AusdauerPage() {
           onClick={() => setShowStartMenu(false)}
         >
           <div
-            className="w-full max-w-md rounded-t-2xl bg-neutral-900 p-5 pb-[calc(env(safe-area-inset-bottom,0px)+2rem)]"
+            className="w-full max-w-md glass-sheet rounded-t-[30px] p-5 pb-[calc(env(safe-area-inset-bottom,0px)+2rem)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">

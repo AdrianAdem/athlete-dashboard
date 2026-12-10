@@ -448,7 +448,7 @@ export function SportTodosPage() {
       {notice && (
         <p
           role="status"
-          className="fixed inset-x-4 top-[calc(env(safe-area-inset-top,0px)+12px)] z-50 rounded-xl bg-neutral-800 px-4 py-3 text-center text-sm text-white shadow-lg"
+          className="fixed inset-x-4 top-[calc(env(safe-area-inset-top,0px)+12px)] z-50 glass-sheet rounded-2xl px-4 py-3 text-center text-sm text-white shadow-lg"
         >
           {notice}
         </p>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { PageHeader } from "@/components/glass/page-header";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -289,35 +290,23 @@ export function ActivityDetailPage() {
 
   return (
     <div className="space-y-3 p-4 pb-24">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => navigate("/ausdauer")}
-          className="rounded-lg bg-neutral-800 p-2 active:scale-95"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </button>
-        <div className="flex-1 min-w-0">
-          <h1 className="text-lg font-bold truncate">{activity.name ?? activity.activity_type}</h1>
-          <p className="text-xs text-neutral-500">
-            {new Date(activity.start_date).toLocaleDateString("de-DE", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-            {" · "}
-            {new Date(activity.start_date).toLocaleTimeString("de-DE", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}{" "}
-            Uhr
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        className="-mx-4 -mt-4 pb-1"
+        back="/ausdauer"
+        kicker={`${new Date(activity.start_date).toLocaleDateString("de-DE", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        })} · ${new Date(activity.start_date).toLocaleTimeString("de-DE", {
+          hour: "2-digit",
+          minute: "2-digit",
+        })} Uhr`}
+        title={activity.name ?? activity.activity_type}
+      />
 
       {/* Map */}
-      {hasMap && <div ref={mapRef} className="h-48 rounded-xl overflow-hidden bg-neutral-900" />}
+      {hasMap && <div ref={mapRef} className="h-56 overflow-hidden rounded-[22px] bg-[#141312]" />}
 
       {/* Key stats grid */}
       <div className="grid grid-cols-3 gap-2">

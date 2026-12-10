@@ -808,7 +808,7 @@ export function NutritionWaterPage() {
       {notice && (
         <p
           role="status"
-          className="fixed inset-x-4 top-[calc(env(safe-area-inset-top,0px)+12px)] z-50 rounded-xl bg-neutral-800 px-4 py-3 text-center text-sm text-white shadow-lg"
+          className="fixed inset-x-4 top-[calc(env(safe-area-inset-top,0px)+12px)] z-50 glass-sheet rounded-2xl px-4 py-3 text-center text-sm text-white shadow-lg"
         >
           {notice}
         </p>
@@ -832,14 +832,14 @@ export function NutritionWaterPage() {
         <button
           type="button"
           aria-label="Vorheriger Tag"
-          className="grid h-10 w-11 place-items-center rounded-full active:bg-white/10"
+          className="grid h-11 w-11 place-items-center rounded-full active:bg-white/10"
           onClick={() => setSelectedDate(shiftDate(selectedDate, -1))}
         >
           <ChevronLeft className="h-5 w-5" aria-hidden />
         </button>
         <button
           type="button"
-          className="h-10 flex-1 text-[15px] font-semibold"
+          className="h-11 flex-1 text-[15px] font-semibold"
           onClick={() => setSelectedDate(todayString())}
         >
           {formatDateLabel(selectedDate)}
@@ -848,7 +848,7 @@ export function NutritionWaterPage() {
           type="button"
           aria-label="Nächster Tag"
           disabled={isToday}
-          className="grid h-10 w-11 place-items-center rounded-full active:bg-white/10 disabled:opacity-30"
+          className="grid h-11 w-11 place-items-center rounded-full active:bg-white/10 disabled:opacity-30"
           onClick={() => setSelectedDate(shiftDate(selectedDate, 1))}
         >
           <ChevronRight className="h-5 w-5" aria-hidden />
@@ -876,11 +876,11 @@ export function NutritionWaterPage() {
               text={String(Math.round(totals.calories))}
               unit="kcal"
               dot={7}
-              label={`${de(totals.calories)} kcal`}
+              label={`${de(Math.round(totals.calories))} kcal`}
             />
             <div className="w-scale" aria-label={`Ziel ${de(goals.calories)} kcal`}>
               <span>0</span>
-              <Ticks value={totals.calories / goals.calories} />
+              <Ticks value={goals.calories > 0 ? totals.calories / goals.calories : 0} />
               <span>{de(goals.calories)}</span>
             </div>
           </div>
