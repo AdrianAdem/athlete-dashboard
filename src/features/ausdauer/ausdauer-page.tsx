@@ -1,18 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import {
-  RefreshCw,
-  Activity,
-  Clock,
-  MapPin,
-  Flame,
-  Mountain,
-  Gauge,
-  Heart,
-  Link2,
-  Play,
-  X,
-  Trophy,
-} from "lucide-react";
+import { RefreshCw, Activity, Link2, Play, X, Trophy } from "lucide-react";
 import { PageHeader } from "@/components/glass/page-header";
 import { GlassButton } from "@/components/glass/glass-button";
 import { Num, signed } from "@/components/glass/num";
@@ -26,7 +13,6 @@ import type { CardioActivity } from "@/types/database";
 import { cn } from "@/lib/utils";
 import {
   activityLabels,
-  activityIcons,
   activityAccent,
   decodePolyline,
   formatDuration,
@@ -135,15 +121,7 @@ function WeekDashboard({ activities }: { activities: CardioActivity[] }) {
 }
 
 // ── Leaflet map with gradient route ──────────────────────────────
-function LazyRouteMap({
-  polyline,
-  accentColor,
-  onClick,
-}: {
-  polyline: string;
-  accentColor: string;
-  onClick: () => void;
-}) {
+function LazyRouteMap({ polyline, accentColor }: { polyline: string; accentColor: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const initialized = useRef(false);
@@ -171,52 +149,34 @@ function LazyRouteMap({
 
           L.tileLayer(cartoTiles(), { maxZoom: 19, attribution: MAP_ATTRIBUTION }).addTo(map);
 
-          // Gradient segments
-          const segCount = Math.min(coords.length - 1, 20);
-          const step = Math.max(1, Math.floor(coords.length / segCount));
-          for (let i = 0; i < coords.length - 1; i += step) {
-            const end = Math.min(i + step + 1, coords.length);
-            const t = i / (coords.length - 1);
-            L.polyline(coords.slice(i, end), {
-              color: t < 0.5 ? accentColor : "#E879A0",
-              weight: 3.5,
-              opacity: 0.6 + t * 0.35,
-            }).addTo(map);
-          }
-
-          // Glow
-          L.polyline(coords, { color: accentColor, weight: 8, opacity: 0.15 }).addTo(map);
-
-          map.fitBounds(L.latLngBounds(coords), { padding: [28, 28] });
-
-          // Start/end with glow
-          L.circleMarker(coords[0], {
-            radius: 8,
-            color: "#22c55e",
-            fillColor: "#22c55e",
-            fillOpacity: 0.2,
-            weight: 2,
+          // One solid line in the sport colour; start is a hollow ring,
+          // finish a filled dot, both in the page ink so they read on
+          // either tile style.
+          const ink = document.documentElement.dataset.theme === "light" ? "#141312" : "#ffffff";
+          L.polyline(coords, {
+            color: accentColor,
+            weight: 3,
+            opacity: 1,
+            lineCap: "round",
+            lineJoin: "round",
+            interactive: false,
           }).addTo(map);
+          map.fitBounds(L.latLngBounds(coords), { padding: [24, 24] });
           L.circleMarker(coords[0], {
             radius: 4,
-            color: "#22c55e",
-            fillColor: "#22c55e",
-            fillOpacity: 1,
-            weight: 0,
-          }).addTo(map);
-          L.circleMarker(coords[coords.length - 1], {
-            radius: 8,
-            color: "#ef4444",
-            fillColor: "#ef4444",
-            fillOpacity: 0.2,
+            color: ink,
             weight: 2,
+            fillColor: accentColor,
+            fillOpacity: 1,
+            interactive: false,
           }).addTo(map);
           L.circleMarker(coords[coords.length - 1], {
             radius: 4,
-            color: "#ef4444",
-            fillColor: "#ef4444",
+            color: ink,
+            weight: 2,
+            fillColor: ink,
             fillOpacity: 1,
-            weight: 0,
+            interactive: false,
           }).addTo(map);
 
           mapRef.current = map;
@@ -234,11 +194,10 @@ function LazyRouteMap({
   }, [polyline, accentColor]);
 
   return (
-    <div className="relative z-0 isolate h-[200px] w-full overflow-hidden">
+    <div className="relative z-0 isolate h-[176px] w-full overflow-hidden rounded-[18px]">
       <div
         ref={containerRef}
-        onClick={onClick}
-        className="absolute inset-0 cursor-pointer bg-[#141312] in-data-[theme=light]:bg-[#e6e3de]"
+        className="absolute inset-0 bg-[#141312] in-data-[theme=light]:bg-[#e6e3de]"
       />
     </div>
   );
@@ -247,11 +206,36 @@ function LazyRouteMap({
 // ── Activity cards ───────────────────────────────────────────────
 function useActivityMeta(activity: CardioActivity) {
   return {
-    icon: activityIcons[activity.activity_type] ?? "\u{1F3C3}",
     label: activityLabels[activity.activity_type] ?? activity.activity_type,
     accent: activityAccent[activity.activity_type] ?? "#FC4C02",
     date: new Date(activity.start_date),
   };
+}
+
+function activityKicker(label: string, date: Date) {
+  const day = date.toLocaleDateString("de-DE", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+  const time = date.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  return `${label} · ${day} · ${time}`;
+}
+
+function Stat({ label, value, unit }: { label: string; value: string; unit?: string }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--mute)]">
+        {label}
+      </p>
+      <p className="mt-0.5 truncate text-[22px] leading-none font-extrabold tracking-[-0.02em] tabular-nums [font-stretch:112%]">
+        {value}
+        {unit && (
+          <span className="ml-0.5 text-[12px] font-semibold text-[var(--mute)]">{unit}</span>
+        )}
+      </p>
+    </div>
+  );
 }
 
 function ActivityCard({
@@ -264,103 +248,95 @@ function ActivityCard({
   onClick: () => void;
 }) {
   const polyline = getPolyline(activity);
-  const { icon, label, accent, date: dateStr } = useActivityMeta(activity);
+  const { label, accent, date } = useActivityMeta(activity);
+  const isRun = activity.activity_type === "run";
+  const km = activity.distance_m != null ? activity.distance_m / 1000 : null;
+
+  const extras = [
+    activity.elevation_gain_m != null && activity.elevation_gain_m > 0
+      ? `${Math.round(activity.elevation_gain_m)} hm`
+      : null,
+    activity.avg_heartrate != null ? `${Math.round(activity.avg_heartrate)} bpm` : null,
+    activity.calories != null && activity.calories > 0 ? `${activity.calories} kcal` : null,
+  ].filter(Boolean);
+  const hasStats =
+    (km != null && km > 0) ||
+    activity.moving_time_sec != null ||
+    (isRun ? activity.avg_pace_sec_per_km != null : (activity.avg_speed_ms ?? 0) > 0);
 
   return (
-    <div className="surface overflow-hidden" style={{ borderLeft: `3px solid ${accent}` }}>
-      <div className="flex items-center gap-3 px-4 pt-3.5 pb-2.5 cursor-pointer" onClick={onClick}>
-        <div
-          className="flex h-9 w-9 items-center justify-center rounded-full text-base"
-          style={{ backgroundColor: `${accent}15` }}
-        >
-          {icon}
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold truncate">{activity.name ?? label}</p>
-          <p className="text-[11px] text-neutral-500">
-            {dateStr.toLocaleDateString("de-DE", {
-              weekday: "short",
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            })}
-            {" · "}
-            {dateStr.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr
-          </p>
-        </div>
-        {badge && (
-          <span
-            className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide"
-            style={{ backgroundColor: `${accent}20`, color: accent }}
-          >
-            <Trophy className="h-2.5 w-2.5" />
-            {badge}
-          </span>
-        )}
-      </div>
-
-      {polyline ? (
-        <LazyRouteMap polyline={polyline} accentColor={accent} onClick={onClick} />
-      ) : (
-        <div
-          onClick={onClick}
-          className="flex h-[100px] items-center justify-center cursor-pointer"
-          style={{ backgroundColor: `${accent}08` }}
-        >
-          <span className="text-4xl opacity-20">{icon}</span>
+    <article className="panel relative !p-2 transition-transform has-[>button:active]:scale-[0.99]">
+      {/* Whole card is one tap target. The map sits above it with pointer
+          events off, so only the map's attribution links stay tappable and
+          they are no longer nested inside the button. */}
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={`${activity.name ?? label}, ${activityKicker(label, date)}`}
+        className="absolute inset-0 rounded-[26px]"
+      />
+      {polyline && (
+        <div className="pointer-events-none relative z-10">
+          <LazyRouteMap polyline={polyline} accentColor={accent} />
         </div>
       )}
 
-      <div
-        className="flex items-center gap-1.5 px-4 py-3 overflow-x-auto cursor-pointer"
-        onClick={onClick}
-      >
-        {activity.distance_m != null && activity.distance_m > 0 && (
-          <span className="flex items-center gap-1 rounded-full bg-neutral-800/70 px-2.5 py-1 text-[11px] font-bold text-ink whitespace-nowrap shrink-0">
-            <MapPin className="h-3 w-3 text-blue-400" />
-            {formatDistance(activity.distance_m)}
-          </span>
-        )}
-        {activity.avg_pace_sec_per_km != null && activity.activity_type === "run" && (
-          <StatPill
-            icon={<Gauge className="h-3 w-3 text-purple-400" />}
-            value={`${formatPace(activity.avg_pace_sec_per_km)} /km`}
-          />
-        )}
-        {activity.avg_speed_ms != null &&
-          activity.activity_type !== "run" &&
-          activity.avg_speed_ms > 0 && (
-            <StatPill
-              icon={<Gauge className="h-3 w-3 text-purple-400" />}
-              value={`${(activity.avg_speed_ms * 3.6).toFixed(1)} km/h`}
-            />
+      <div className="pointer-events-none relative px-2.5 pt-3.5 pb-2">
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-[12px] font-medium text-[var(--mute)]">
+            {activityKicker(label, date)}
+          </p>
+          {badge && (
+            <span
+              className="flex flex-none items-center gap-1 text-[11px] font-bold"
+              style={{ color: accent }}
+            >
+              <Trophy className="h-3 w-3" aria-hidden />
+              {badge}
+            </span>
           )}
-        {activity.moving_time_sec != null && (
-          <StatPill
-            icon={<Clock className="h-3 w-3 text-green-400" />}
-            value={formatDuration(activity.moving_time_sec)}
-          />
+        </div>
+        <h3 className="mt-1 truncate text-[19px] leading-tight font-black tracking-[-0.02em] [font-stretch:125%]">
+          {activity.name ?? label}
+        </h3>
+
+        {hasStats && (
+          <div className="mt-4 grid grid-cols-3 gap-3">
+            {km != null && km > 0 && (
+              <Stat
+                label="Distanz"
+                value={km.toLocaleString("de-DE", {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                })}
+                unit="km"
+              />
+            )}
+            {isRun && activity.avg_pace_sec_per_km != null && (
+              <Stat label="Pace" value={formatPace(activity.avg_pace_sec_per_km)} unit="/km" />
+            )}
+            {!isRun && activity.avg_speed_ms != null && activity.avg_speed_ms > 0 && (
+              <Stat
+                label="Tempo"
+                value={(activity.avg_speed_ms * 3.6).toLocaleString("de-DE", {
+                  maximumFractionDigits: 1,
+                })}
+                unit="km/h"
+              />
+            )}
+            {activity.moving_time_sec != null && (
+              <Stat label="Zeit" value={formatDuration(activity.moving_time_sec)} />
+            )}
+          </div>
         )}
-        {activity.elevation_gain_m != null && activity.elevation_gain_m > 0 && (
-          <StatPill
-            icon={<Mountain className="h-3 w-3 text-amber-400" />}
-            value={`${Math.round(activity.elevation_gain_m)} m`}
-          />
-        )}
-        {activity.avg_heartrate != null && (
-          <StatPill
-            icon={<Heart className="h-3 w-3 text-red-400" />}
-            value={`${activity.avg_heartrate} bpm`}
-          />
-        )}
-        {activity.calories != null && activity.calories > 0 && (
-          <StatPill
-            icon={<Flame className="h-3 w-3 text-orange-400" />}
-            value={`${activity.calories} kcal`}
-          />
+
+        {extras.length > 0 && (
+          <p className="mt-3 border-t border-ink/[0.08] pt-2.5 text-[12px] text-[var(--mute)] tabular-nums">
+            {extras.join("  ·  ")}
+          </p>
         )}
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -373,47 +349,40 @@ function CompactCard({
   badge: string | null;
   onClick: () => void;
 }) {
-  const { icon, label, accent, date: dateStr } = useActivityMeta(activity);
+  const { label, accent, date } = useActivityMeta(activity);
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
-      className="flex items-center gap-3 surface p-3 cursor-pointer active:scale-[0.98] transition-transform"
-      style={{ borderLeft: `3px solid ${accent}` }}
+      className="panel flex w-full items-center gap-3 !px-4 !py-3 text-left active:scale-[0.99] transition-transform"
     >
-      <span className="text-lg">{icon}</span>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium truncate">{activity.name ?? label}</p>
-        <div className="flex items-center gap-2 text-[11px] text-neutral-500">
-          <span>
-            {dateStr.toLocaleDateString("de-DE", {
-              weekday: "short",
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            })}
-          </span>
-          {activity.distance_m != null && activity.distance_m > 0 && (
-            <span className="font-medium text-neutral-300">
-              {formatDistance(activity.distance_m)}
-            </span>
-          )}
-          {activity.moving_time_sec != null && (
-            <span>{formatDuration(activity.moving_time_sec)}</span>
-          )}
-        </div>
+      <span
+        aria-hidden
+        className="h-8 w-1 flex-none rounded-full"
+        style={{ backgroundColor: accent }}
+      />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[15px] font-bold">{activity.name ?? label}</p>
+        <p className="text-[12px] text-[var(--mute)]">{activityKicker(label, date)}</p>
       </div>
-      {badge && <Trophy className="h-3 w-3" style={{ color: accent }} />}
-    </div>
-  );
-}
-
-function StatPill({ icon, value }: { icon: React.ReactNode; value: string }) {
-  return (
-    <span className="flex items-center gap-1 rounded-full bg-neutral-800/70 px-2.5 py-1 text-[11px] font-medium text-neutral-400 whitespace-nowrap shrink-0">
-      {icon}
-      {value}
-    </span>
+      <div className="flex-none text-right tabular-nums">
+        {activity.distance_m != null && activity.distance_m > 0 && (
+          <p className="text-[15px] font-extrabold">{formatDistance(activity.distance_m)}</p>
+        )}
+        {activity.moving_time_sec != null && (
+          <p className="text-[12px] text-[var(--mute)]">
+            {formatDuration(activity.moving_time_sec)}
+          </p>
+        )}
+      </div>
+      {badge && (
+        <>
+          <Trophy className="h-3.5 w-3.5 flex-none" style={{ color: accent }} aria-hidden />
+          <span className="sr-only">{badge}</span>
+        </>
+      )}
+    </button>
   );
 }
 

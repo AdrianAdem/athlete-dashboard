@@ -342,7 +342,7 @@ export const demoCardioActivities = runDefs.map((r, i) => {
     user_id: USER_ID,
     source: "strava",
     external_id: `demo-${i}`,
-    activity_type: "Run",
+    activity_type: "run",
     name: r.name,
     start_date: iso(r.daysAgo, 18, 15),
     elapsed_time_sec: moving + 90,

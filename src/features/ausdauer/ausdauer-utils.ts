@@ -28,19 +28,6 @@ export const activityLabels: Record<string, string> = {
   rowing: "Rudern",
 };
 
-export const activityIcons: Record<string, string> = {
-  run: "\u{1F3C3}",
-  ride: "\u{1F6B4}",
-  swim: "\u{1F3CA}",
-  walk: "\u{1F6B6}",
-  hike: "\u{1F97E}",
-  weight_training: "\u{1F3CB}",
-  workout: "\u{1F4AA}",
-  yoga: "\u{1F9D8}",
-  crossfit: "\u{1F3CB}",
-  rowing: "\u{1F6A3}",
-};
-
 export const activityAccent: Record<string, string> = {
   run: "#FC4C02",
   ride: "#3B82F6",
@@ -86,13 +73,16 @@ export function formatDuration(sec: number): string {
 }
 
 export function formatPace(secPerKm: number): string {
-  const m = Math.floor(secPerKm / 60);
-  const s = Math.round(secPerKm % 60);
+  // Round first, so 299.6 s gives 5:00 and not 4:60.
+  const total = Math.round(secPerKm);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 export function formatDistance(meters: number): string {
-  if (meters >= 1000) return `${(meters / 1000).toFixed(1)} km`;
+  if (meters >= 1000)
+    return `${(meters / 1000).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
   return `${Math.round(meters)} m`;
 }
 
