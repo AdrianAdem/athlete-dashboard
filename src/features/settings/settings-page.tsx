@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { PageHeader } from "@/components/glass/page-header";
 import { Save, Download, Check, AlertCircle, Link2, Unlink, RefreshCw } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
@@ -305,18 +306,14 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-4 p-4">
-      <h1 className="text-2xl font-bold">Einstellungen</h1>
+      <PageHeader className="-mx-4 -mt-4 pb-1" kicker="Profil" title="Einstellungen" />
 
       {/* Profile */}
       <div className="surface p-4 space-y-4">
         <p className="text-sm font-medium text-neutral-400">Profil</p>
         <div className="space-y-1">
           <label className="text-xs text-neutral-500">Name</label>
-          <Input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="bg-neutral-800 border-none"
-          />
+          <Input value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
@@ -325,19 +322,13 @@ export function SettingsPage() {
               type="number"
               value={heightCm || ""}
               onChange={(e) => setHeightCm(Number(e.target.value))}
-              className="bg-neutral-800 border-none"
             />
           </div>
           <div className="space-y-1">
             <label className="text-xs text-neutral-500">Geburtsdatum</label>
             {/* Native date picker yields ISO dates; free text in "TT.MM.JJJJ" was
                 rejected by the DATE column and took the goal edits down with it. */}
-            <Input
-              type="date"
-              value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
-              className="bg-neutral-800 border-none"
-            />
+            <Input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
           </div>
         </div>
       </div>
@@ -356,7 +347,6 @@ export function SettingsPage() {
               type="number"
               value={calorieGoal}
               onChange={(e) => setCalorieGoal(Number(e.target.value))}
-              className="bg-neutral-800 border-none"
             />
           </div>
           <div className="space-y-1">
@@ -366,7 +356,6 @@ export function SettingsPage() {
               value={proteinGoal ?? ""}
               onChange={(e) => setProteinGoal(e.target.value ? Number(e.target.value) : null)}
               placeholder="Auto"
-              className="bg-neutral-800 border-none"
             />
           </div>
           <div className="space-y-1">
@@ -376,7 +365,6 @@ export function SettingsPage() {
               value={carbsGoal ?? ""}
               onChange={(e) => setCarbsGoal(e.target.value ? Number(e.target.value) : null)}
               placeholder="Auto"
-              className="bg-neutral-800 border-none"
             />
           </div>
           <div className="space-y-1">
@@ -386,7 +374,6 @@ export function SettingsPage() {
               value={fatGoal ?? ""}
               onChange={(e) => setFatGoal(e.target.value ? Number(e.target.value) : null)}
               placeholder="Auto"
-              className="bg-neutral-800 border-none"
             />
           </div>
         </div>
@@ -396,7 +383,6 @@ export function SettingsPage() {
             type="number"
             value={waterGoal}
             onChange={(e) => setWaterGoal(Number(e.target.value))}
-            className="bg-neutral-800 border-none"
           />
         </div>
       </div>

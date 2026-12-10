@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { PageHeader } from "@/components/glass/page-header";
+import { GlassButton } from "@/components/glass/glass-button";
 import { Plus, Trash2, X, GripVertical } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { uid } from "@/lib/auth";
@@ -289,17 +291,19 @@ export function TrainingPlanPage() {
 
   return (
     <div className="space-y-4 p-4 pb-24">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Trainingsplan</h1>
-        {!showNewPlan && (
-          <button
-            onClick={() => setShowNewPlan(true)}
-            className="flex items-center gap-1 rounded-lg bg-neutral-800 px-3 py-2 text-xs font-medium active:scale-[0.97]"
-          >
-            <Plus className="h-3 w-3" /> Neuer Plan
-          </button>
-        )}
-      </div>
+      <PageHeader
+        className="-mx-4 -mt-4 pb-1"
+        back="/sport"
+        kicker="Sport"
+        title="Trainingsplan"
+        actions={
+          !showNewPlan ? (
+            <GlassButton aria-label="Neuer Plan" onClick={() => setShowNewPlan(true)}>
+              <Plus className="h-[22px] w-[22px]" strokeWidth={2.2} aria-hidden />
+            </GlassButton>
+          ) : undefined
+        }
+      />
 
       {/* New Plan Form */}
       {showNewPlan && (
@@ -315,7 +319,6 @@ export function TrainingPlanPage() {
             value={planName}
             onChange={(e) => setPlanName(e.target.value)}
             placeholder="Plan-Name (z.B. Push/Pull/Legs)"
-            className="bg-neutral-800 border-none"
           />
 
           <p className="text-xs text-neutral-500">Übungen:</p>
@@ -351,7 +354,6 @@ export function TrainingPlanPage() {
                       setPlanExercises(u);
                     }}
                     placeholder="Brust"
-                    className="bg-neutral-800 border-none"
                   />
                 </div>
                 <div className="space-y-1">
@@ -364,7 +366,6 @@ export function TrainingPlanPage() {
                       u[idx] = { ...u[idx], sets: Number(e.target.value) };
                       setPlanExercises(u);
                     }}
-                    className="bg-neutral-800 border-none"
                   />
                 </div>
                 <div className="space-y-1">
@@ -377,7 +378,6 @@ export function TrainingPlanPage() {
                       u[idx] = { ...u[idx], reps: Number(e.target.value) };
                       setPlanExercises(u);
                     }}
-                    className="bg-neutral-800 border-none"
                   />
                 </div>
                 <div className="space-y-1">
@@ -394,7 +394,6 @@ export function TrainingPlanPage() {
                       setPlanExercises(u);
                     }}
                     placeholder="90"
-                    className="bg-neutral-800 border-none"
                   />
                 </div>
                 <div className="space-y-1">
@@ -407,7 +406,6 @@ export function TrainingPlanPage() {
                       setPlanExercises(u);
                     }}
                     placeholder="Tag A"
-                    className="bg-neutral-800 border-none"
                   />
                 </div>
               </div>
@@ -542,7 +540,6 @@ export function TrainingPlanPage() {
                 value={newEx.name}
                 onChange={(e) => setNewEx({ ...newEx, name: e.target.value })}
                 placeholder="Übungsname"
-                className="bg-neutral-800 border-none"
               />
               <div className="grid grid-cols-5 gap-2">
                 <div className="space-y-1">
@@ -551,7 +548,6 @@ export function TrainingPlanPage() {
                     value={newEx.muscle_group}
                     onChange={(e) => setNewEx({ ...newEx, muscle_group: e.target.value })}
                     placeholder="Brust"
-                    className="bg-neutral-800 border-none"
                   />
                 </div>
                 <div className="space-y-1">
@@ -560,7 +556,6 @@ export function TrainingPlanPage() {
                     type="number"
                     value={newEx.sets}
                     onChange={(e) => setNewEx({ ...newEx, sets: Number(e.target.value) })}
-                    className="bg-neutral-800 border-none"
                   />
                 </div>
                 <div className="space-y-1">
@@ -569,7 +564,6 @@ export function TrainingPlanPage() {
                     type="number"
                     value={newEx.reps}
                     onChange={(e) => setNewEx({ ...newEx, reps: Number(e.target.value) })}
-                    className="bg-neutral-800 border-none"
                   />
                 </div>
                 <div className="space-y-1">
@@ -584,7 +578,6 @@ export function TrainingPlanPage() {
                       })
                     }
                     placeholder="90"
-                    className="bg-neutral-800 border-none"
                   />
                 </div>
                 <div className="space-y-1">
@@ -593,7 +586,6 @@ export function TrainingPlanPage() {
                     value={newEx.day_label}
                     onChange={(e) => setNewEx({ ...newEx, day_label: e.target.value })}
                     placeholder="Tag A"
-                    className="bg-neutral-800 border-none"
                   />
                 </div>
               </div>

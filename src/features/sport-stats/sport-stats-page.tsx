@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { PageHeader } from "@/components/glass/page-header";
 import {
   BarChart,
   Bar,
@@ -470,7 +471,7 @@ export function SportStatsPage() {
 
   return (
     <div className="space-y-6 p-4">
-      <h1 className="text-2xl font-bold">Statistiken</h1>
+      <PageHeader className="-mx-4 -mt-4 pb-1" back="/sport" kicker="Sport" title="Statistiken" />
 
       {/* Insight Scores */}
       <div className="surface p-4">

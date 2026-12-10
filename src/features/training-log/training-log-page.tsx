@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { PageHeader } from "@/components/glass/page-header";
 import {
   Play,
   ChevronLeft,
@@ -393,7 +394,7 @@ export function TrainingLogPage() {
   // ── Day Selection ──
   return (
     <div className="space-y-4 p-4">
-      <h1 className="text-2xl font-bold">Training loggen</h1>
+      <PageHeader className="-mx-4 -mt-4 pb-1" back="/sport" kicker="Loggen" title="Training" />
       {availableDays.length === 0 ? (
         <div className="surface py-8 text-center text-neutral-500">
           Kein aktiver Trainingsplan. Erstelle zuerst einen Plan.

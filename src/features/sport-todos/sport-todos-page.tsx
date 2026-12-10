@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { PageHeader } from "@/components/glass/page-header";
 import { Plus, Check, Trash2, ChevronDown, ChevronUp, X, Pencil } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { uid } from "@/lib/auth";
@@ -452,7 +453,7 @@ export function SportTodosPage() {
           {notice}
         </p>
       )}
-      <h1 className="text-2xl font-bold">Aufgaben</h1>
+      <PageHeader className="-mx-4 -mt-4 pb-1" back="/sport" kicker="Sport" title="Aufgaben" />
 
       {/* Progress */}
       <div className="surface p-4">
@@ -603,7 +604,6 @@ export function SportTodosPage() {
                 value={newRoutineName}
                 onChange={(e) => setNewRoutineName(e.target.value)}
                 placeholder="Name (z.B. Scapula Routine)"
-                className="bg-neutral-800 border-none"
               />
               <div className="flex flex-wrap gap-1">
                 {(
@@ -805,7 +805,7 @@ export function SportTodosPage() {
                 value={newTodoTitle}
                 onChange={(e) => setNewTodoTitle(e.target.value)}
                 placeholder="Todo Titel"
-                className="bg-neutral-800 border-none"
+
                 onKeyDown={(e) => e.key === "Enter" && addTodo()}
               />
               <div className="flex gap-1">

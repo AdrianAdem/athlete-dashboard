@@ -1212,7 +1212,6 @@ export function NutritionWaterPage() {
                     value={foodName}
                     onChange={(e) => setFoodName(e.target.value)}
                     placeholder="Name"
-                    className="bg-neutral-800 border-none"
                   />
                   <div className="flex gap-2">
                     <Input
@@ -1269,7 +1268,6 @@ export function NutritionWaterPage() {
                         type="number"
                         value={baseCal || ""}
                         onChange={(e) => setBaseCal(Number(e.target.value))}
-                        className="bg-neutral-800 border-none"
                       />
                     </div>
                     <div className="space-y-1">
@@ -1279,7 +1277,6 @@ export function NutritionWaterPage() {
                         step="0.1"
                         value={baseProt || ""}
                         onChange={(e) => setBaseProt(Number(e.target.value))}
-                        className="bg-neutral-800 border-none"
                       />
                     </div>
                     <div className="space-y-1">
@@ -1289,7 +1286,6 @@ export function NutritionWaterPage() {
                         step="0.1"
                         value={baseCarbs || ""}
                         onChange={(e) => setBaseCarbs(Number(e.target.value))}
-                        className="bg-neutral-800 border-none"
                       />
                     </div>
                     <div className="space-y-1">
@@ -1299,7 +1295,6 @@ export function NutritionWaterPage() {
                         step="0.1"
                         value={baseFat || ""}
                         onChange={(e) => setBaseFat(Number(e.target.value))}
-                        className="bg-neutral-800 border-none"
                       />
                     </div>
                   </div>

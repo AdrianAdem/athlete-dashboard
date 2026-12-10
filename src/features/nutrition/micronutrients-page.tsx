@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
-import { ChevronLeft } from "lucide-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { PageHeader } from "@/components/glass/page-header";
+import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { uid } from "@/lib/auth";
 import { todayString } from "@/lib/utils";
@@ -83,7 +83,6 @@ const microFields: MicroField[] = [
 ];
 
 export function MicronutrientsPage() {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   // Follow the day picked on the nutrition page; open directly → today.
   const requested = searchParams.get("date");
@@ -130,16 +129,12 @@ export function MicronutrientsPage() {
 
   return (
     <div className="space-y-4 p-4 pb-24">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => navigate("/ernaehrung")}
-          aria-label="Zurück zur Ernährung"
-          className="rounded-full bg-neutral-800 p-2"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-        <h1 className="text-2xl font-bold">Mikronährstoffe</h1>
-      </div>
+      <PageHeader
+        className="-mx-4 -mt-4 pb-1"
+        back="/ernaehrung"
+        kicker="Ernährung"
+        title="Mikronährstoffe"
+      />
 
       <p className="text-xs text-neutral-500">
         Automatisch berechnet aus {foodCount} Einträgen{" "}
