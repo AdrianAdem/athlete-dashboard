@@ -21,13 +21,13 @@ export interface WidgetProps {
 }
 
 function Kalorien({ size, editing, data, state, reload }: WidgetProps) {
-  const { calories, protein, carbs, fat, goal } = data.nutrition;
+  const { calories, protein, carbs, fat, goal, burned } = data.nutrition;
   const left = goal - calories;
   return (
     <WidgetCard
       color="red"
       title="Kalorien"
-      sub="Heute"
+      sub={burned > 0 ? `Heute · +${de(burned)} Sport` : "Heute"}
       to="/ernaehrung"
       editing={editing}
       state={state("nutrition")}

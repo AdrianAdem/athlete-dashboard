@@ -352,8 +352,9 @@ export function SettingsPage() {
         </p>
         <div className="panel space-y-4">
           <p className="text-xs text-neutral-600">
-            Makros leer lassen = automatisch aus Kalorienziel und Körpergewicht. Richtwerte, keine
-            medizinische Beratung (siehe Gesundheitshinweis).
+            Kalorienziel ohne Sport eintragen: Kalorien aus Strava-Aktivitäten kommen am jeweiligen
+            Tag automatisch dazu. Makros leer lassen = automatisch aus Kalorienziel und
+            Körpergewicht. Richtwerte, keine medizinische Beratung (siehe Gesundheitshinweis).
           </p>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { getBurnedCalories } from "@/lib/strava-service";
 import { supabase } from "@/lib/supabase";
 import { uid } from "@/lib/auth";
 import { isRoutineActiveToday, todayString } from "@/lib/utils";
@@ -10,7 +11,15 @@ export type DataSource =
 
 export interface DashboardData {
   name: string;
-  nutrition: { calories: number; protein: number; carbs: number; fat: number; goal: number };
+  nutrition: {
+    calories: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    /** Base goal from the profile plus today's burned activity calories. */
+    goal: number;
+    burned: number;
+  };
   water: { ml: number; goalMl: number };
   /** Latest weigh-ins, newest first, at most seven. */
   weights: WeightLog[];
@@ -21,7 +30,7 @@ export interface DashboardData {
 
 const EMPTY: DashboardData = {
   name: "",
-  nutrition: { calories: 0, protein: 0, carbs: 0, fat: 0, goal: 2500 },
+  nutrition: { calories: 0, protein: 0, carbs: 0, fat: 0, goal: 2500, burned: 0 },
   water: { ml: 0, goalMl: 3000 },
   weights: [],
   trainingCount: 0,
@@ -43,7 +52,7 @@ export function useDashboardData() {
     const today = todayString();
     const errors = new Set<DataSource>();
 
-    const [todosRes, nutritionRes, waterRes, weightRes, trainingRes, profileRes] =
+    const [todosRes, nutritionRes, waterRes, weightRes, trainingRes, profileRes, burned] =
       await Promise.all([
         supabase
           .from("daily_todos")
@@ -69,6 +78,12 @@ export function useDashboardData() {
           .select("name, calorie_goal, water_goal_ml")
           .eq("id", uid())
           .maybeSingle(),
+        // Without activity calories the card still works on the base goal,
+        // so a failure here is only logged and does not mark the card broken.
+        getBurnedCalories(today).catch((err: unknown) => {
+          console.error(err);
+          return 0;
+        }),
       ]);
 
     if (todosRes.error) errors.add("todos");
@@ -103,7 +118,11 @@ export function useDashboardData() {
 
     setData({
       name: profile?.name?.trim() ?? "",
-      nutrition: { ...totals, goal: profile?.calorie_goal || EMPTY.nutrition.goal },
+      nutrition: {
+        ...totals,
+        goal: (profile?.calorie_goal || EMPTY.nutrition.goal) + burned,
+        burned,
+      },
       water: {
         ml: ((waterRes.data ?? []) as WaterLog[]).reduce((s, w) => s + w.amount_ml, 0),
         goalMl: profile?.water_goal_ml || EMPTY.water.goalMl,

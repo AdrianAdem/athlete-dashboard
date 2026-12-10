@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { getBurnedCalories } from "@/lib/strava-service";
 import { PageHeader } from "@/components/glass/page-header";
 import { GlassPanel } from "@/components/glass/glass-panel";
 import { GlassButton } from "@/components/glass/glass-button";
@@ -414,6 +415,7 @@ export function NutritionWaterPage() {
 
   // Goals
   const [calorieGoal, setCalorieGoal] = useState(2500);
+  const [burned, setBurned] = useState(0);
   const [waterGoalMl, setWaterGoalMl] = useState(3000);
   const [bodyWeight, setBodyWeight] = useState(80);
   const [macroGoals, setMacroGoals] = useState<{
@@ -428,7 +430,8 @@ export function NutritionWaterPage() {
     // briefly and not when this load fails.
     setLogs([]);
     setWaterLogs([]);
-    const [nRes, wRes, profileRes] = await Promise.all([
+    setBurned(0);
+    const [nRes, wRes, profileRes, burnedRes] = await Promise.all([
       supabase
         .from("nutrition_log")
         .select("*")
@@ -446,6 +449,13 @@ export function NutritionWaterPage() {
         .select("calorie_goal, water_goal_ml, protein_goal, carbs_goal, fat_goal")
         .eq("id", uid())
         .single(),
+      getBurnedCalories(selectedDate).then(
+        (kcal) => ({ kcal, failed: false }),
+        (err: unknown) => {
+          console.error(err);
+          return { kcal: 0, failed: true };
+        },
+      ),
     ]);
     const { data: wt } = await supabase
       .from("weight_log")
@@ -458,6 +468,8 @@ export function NutritionWaterPage() {
     if (seq !== loadSeq.current) return;
 
     if (nRes.error || wRes.error) showNotice("Daten konnten nicht geladen werden");
+    else if (burnedRes.failed) showNotice("Sport-Kalorien konnten nicht geladen werden");
+    setBurned(burnedRes.kcal);
     if (nRes.data) setLogs(nRes.data as NutritionLog[]);
     if (wRes.data) setWaterLogs(wRes.data as WaterLog[]);
     if (profileRes.data) {
@@ -480,7 +492,9 @@ export function NutritionWaterPage() {
     fetchData();
   }, [fetchData]);
 
-  const formulaGoals = calculateMacros(calorieGoal, bodyWeight);
+  // Activity calories raise the day's goal; protein stays tied to body
+  // weight, the extra lands in carbs and fat.
+  const formulaGoals = calculateMacros(calorieGoal + burned, bodyWeight);
   const goals = {
     calories: formulaGoals.calories,
     protein: macroGoals.protein ?? formulaGoals.protein,
@@ -861,7 +875,11 @@ export function NutritionWaterPage() {
         <WidgetCard
           color="red"
           title="Kalorien"
-          sub={formatDateLabel(selectedDate)}
+          sub={
+            burned > 0
+              ? `${formatDateLabel(selectedDate)} · +${de(burned)} Sport`
+              : formatDateLabel(selectedDate)
+          }
           foot={
             <>
               <span>{remaining >= 0 ? `${de(remaining)} übrig` : `${de(-remaining)} drüber`}</span>

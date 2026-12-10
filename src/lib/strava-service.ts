@@ -85,6 +85,28 @@ export async function getCardioActivities(limit = 50) {
   return data ?? [];
 }
 
+/** Calories burned in all synced activities (runs, rides, strength sessions
+ *  recorded on the watch) that started on the given local day (YYYY-MM-DD).
+ *  They are added to that day's calorie goal. */
+export async function getBurnedCalories(date: string): Promise<number> {
+  const start = new Date(`${date}T00:00:00`);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+  const { data, error } = await supabase
+    .from("cardio_activities")
+    .select("calories")
+    .eq("user_id", uid())
+    .gte("start_date", start.toISOString())
+    // lte on the last millisecond instead of lt on midnight: the demo client
+    // has no lt, and Strava start times are whole seconds anyway.
+    .lte("start_date", new Date(end.getTime() - 1).toISOString());
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as { calories: number | null }[]).reduce(
+    (sum, a) => sum + (a.calories ?? 0),
+    0,
+  );
+}
+
 export async function getActivityDetail(activityId: string) {
   if (IS_DEMO) return {};
   return stravaFetch<Record<string, unknown>>(
