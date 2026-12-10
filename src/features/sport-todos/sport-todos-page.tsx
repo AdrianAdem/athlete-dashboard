@@ -455,7 +455,7 @@ export function SportTodosPage() {
       <h1 className="text-2xl font-bold">Aufgaben</h1>
 
       {/* Progress */}
-      <div className="rounded-xl bg-card p-4">
+      <div className="surface p-4">
         <div className="flex justify-between text-sm text-neutral-500 mb-2">
           <span>
             {totalDone} / {totalTasks} erledigt
@@ -471,7 +471,7 @@ export function SportTodosPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 rounded-xl bg-card p-1">
+      <div className="flex gap-1 surface p-1">
         <button
           onClick={() => setActiveTab("routinen")}
           className={`flex-1 rounded-lg py-2 text-sm font-medium transition-all ${activeTab === "routinen" ? "bg-white text-black" : "text-neutral-500"}`}
@@ -590,7 +590,7 @@ export function SportTodosPage() {
 
           {/* Add routine */}
           {showAddRoutine ? (
-            <div className="rounded-xl bg-card p-4 space-y-3">
+            <div className="surface p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-medium">
                   {editingRoutineId ? "Routine bearbeiten" : "Neue Routine"}
@@ -759,7 +759,7 @@ export function SportTodosPage() {
                 setEditingRoutineId(null);
                 setShowAddRoutine(true);
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-card p-3 text-sm text-neutral-400 active:scale-[0.98]"
+              className="flex w-full items-center justify-center gap-2 surface p-3 text-sm text-neutral-400 active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" /> Routine hinzufügen
             </button>
@@ -771,7 +771,7 @@ export function SportTodosPage() {
           {todos.map((todo) => (
             <div
               key={todo.id}
-              className={`flex items-center gap-3 rounded-xl bg-card p-4 transition-opacity ${todo.completed ? "opacity-60" : ""}`}
+              className={`flex items-center gap-3 surface p-4 transition-opacity ${todo.completed ? "opacity-60" : ""}`}
             >
               <button
                 onClick={() => toggleTodo(todo)}
@@ -800,7 +800,7 @@ export function SportTodosPage() {
 
           {/* Add todo */}
           {showAddTodo ? (
-            <div className="rounded-xl bg-card p-4 space-y-3">
+            <div className="surface p-4 space-y-3">
               <Input
                 value={newTodoTitle}
                 onChange={(e) => setNewTodoTitle(e.target.value)}
@@ -842,7 +842,7 @@ export function SportTodosPage() {
           ) : (
             <button
               onClick={() => setShowAddTodo(true)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-card p-3 text-sm text-neutral-400 active:scale-[0.98]"
+              className="flex w-full items-center justify-center gap-2 surface p-3 text-sm text-neutral-400 active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" /> Todo hinzufügen
             </button>

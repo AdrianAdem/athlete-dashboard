@@ -473,7 +473,7 @@ export function SportStatsPage() {
       <h1 className="text-2xl font-bold">Statistiken</h1>
 
       {/* Insight Scores */}
-      <div className="rounded-xl bg-card p-4">
+      <div className="surface p-4">
         <div className="mb-3 flex gap-2">
           <button
             onClick={() => setInsightTab("global")}
@@ -564,7 +564,7 @@ export function SportStatsPage() {
       </div>
 
       {/* Volume chart */}
-      <div className="rounded-xl bg-card p-4">
+      <div className="surface p-4">
         <div className="mb-2 flex items-baseline gap-2">
           <span className="text-2xl font-bold">
             {weeklyVolume.reduce((s, w) => s + w.sets, 0).toLocaleString()}
@@ -598,7 +598,7 @@ export function SportStatsPage() {
       </div>
 
       {/* Strength chart */}
-      <div className="rounded-xl bg-card p-4">
+      <div className="surface p-4">
         <ExerciseDropdown
           exercises={displayExercises}
           selectedId={selectedExercise}
@@ -672,7 +672,7 @@ export function SportStatsPage() {
       </div>
 
       {/* Training Calendar */}
-      <div className="rounded-xl bg-card p-4">
+      <div className="surface p-4">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-sm font-semibold">Trainingskalender</h3>
           <div className="rounded-lg bg-neutral-800 px-3 py-1">

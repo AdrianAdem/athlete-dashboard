@@ -390,7 +390,7 @@ export function ActivityDetailPage() {
 
       {/* HR Zone Distribution */}
       {hrStream.length > 0 && (
-        <div className="rounded-xl bg-card p-4">
+        <div className="surface p-4">
           <p className="text-xs font-medium text-neutral-400 mb-3">Herzfrequenz-Zonen</p>
           <div className="space-y-1.5">
             {HR_ZONES.map((zone, i) => {
@@ -417,7 +417,7 @@ export function ActivityDetailPage() {
 
       {/* Charts */}
       {hrStream.length > 0 && (
-        <div className="rounded-xl bg-card p-4">
+        <div className="surface p-4">
           <MiniChart
             data={hrStream as number[]}
             color="oklch(0.65 0.22 15)"
@@ -427,7 +427,7 @@ export function ActivityDetailPage() {
       )}
 
       {paceStream.length > 0 && activity.activity_type === "run" && (
-        <div className="rounded-xl bg-card p-4">
+        <div className="surface p-4">
           <MiniChart
             data={paceStream}
             color="oklch(0.70 0.17 270)"
@@ -438,7 +438,7 @@ export function ActivityDetailPage() {
       )}
 
       {altStream.length > 0 && (
-        <div className="rounded-xl bg-card p-4">
+        <div className="surface p-4">
           <MiniChart
             data={altStream as number[]}
             color="oklch(0.70 0.15 85)"
@@ -449,7 +449,7 @@ export function ActivityDetailPage() {
       )}
 
       {cadStream.length > 0 && (
-        <div className="rounded-xl bg-card p-4">
+        <div className="surface p-4">
           <MiniChart
             data={cadStream as number[]}
             color="oklch(0.72 0.14 170)"
@@ -460,7 +460,7 @@ export function ActivityDetailPage() {
       )}
 
       {velStream.length > 0 && activity.activity_type !== "run" && (
-        <div className="rounded-xl bg-card p-4">
+        <div className="surface p-4">
           <MiniChart
             data={(velStream as number[]).map((v) => v * 3.6)}
             color="oklch(0.70 0.17 270)"
@@ -472,7 +472,7 @@ export function ActivityDetailPage() {
 
       {/* Splits */}
       {splits.length > 1 && (
-        <div className="rounded-xl bg-card p-4">
+        <div className="surface p-4">
           <p className="text-xs font-medium text-neutral-400 mb-3">
             <Footprints className="inline h-3 w-3 mr-1" />
             Splits
@@ -521,7 +521,7 @@ export function ActivityDetailPage() {
 
       {/* Extra detail from Strava */}
       {detail && (
-        <div className="rounded-xl bg-card p-4 space-y-2">
+        <div className="surface p-4 space-y-2">
           <p className="text-xs font-medium text-neutral-400">Details</p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
             {(detail.average_cadence as number) > 0 && (
@@ -557,7 +557,7 @@ export function ActivityDetailPage() {
 
 function StatCard({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
   return (
-    <div className="rounded-lg bg-card p-2.5 flex flex-col gap-1">
+    <div className="surface p-2.5 flex flex-col gap-1">
       <div className="flex items-center gap-1.5">
         {icon}
         <span className="text-sm font-bold">{value}</span>

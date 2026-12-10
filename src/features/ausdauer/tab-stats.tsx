@@ -151,7 +151,7 @@ function PaceTrendChart({ activities }: { activities: CardioActivity[] }) {
   const improving = paces[paces.length - 1] < paces[0];
 
   return (
-    <div className="rounded-xl bg-[#1A1A1A] p-4">
+    <div className="surface p-4">
       <div className="flex items-center justify-between mb-2">
         <p className="text-xs font-medium text-neutral-400">Pace-Entwicklung</p>
         <span
@@ -187,7 +187,7 @@ function DayHeatmap({ activities }: { activities: CardioActivity[] }) {
   const max = Math.max(...counts, 1);
 
   return (
-    <div className="rounded-xl bg-[#1A1A1A] p-4">
+    <div className="surface p-4">
       <p className="text-xs font-medium text-neutral-400 mb-3">Trainingstage</p>
       <div className="flex gap-1.5">
         {days.map((day, i) => (
@@ -262,21 +262,21 @@ export function TabStats({ activities }: { activities: CardioActivity[] }) {
 
       {/* Summary stats */}
       <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-xl bg-[#1A1A1A] p-3 text-center">
+        <div className="surface p-3 text-center">
           <p className="text-lg font-bold">{(totalDist / 1000).toFixed(1)}</p>
           <p className="text-[10px] text-neutral-500">km</p>
         </div>
-        <div className="rounded-xl bg-[#1A1A1A] p-3 text-center">
+        <div className="surface p-3 text-center">
           <p className="text-lg font-bold">{formatDuration(totalTime)}</p>
           <p className="text-[10px] text-neutral-500">Dauer</p>
         </div>
-        <div className="rounded-xl bg-[#1A1A1A] p-3 text-center">
+        <div className="surface p-3 text-center">
           <p className="text-lg font-bold">{Math.round(totalElev)}</p>
           <p className="text-[10px] text-neutral-500">Hm</p>
         </div>
       </div>
 
-      <div className="rounded-xl bg-[#1A1A1A] p-4">
+      <div className="surface p-4">
         <p className="text-xs font-medium text-neutral-400">Distanz</p>
         <BarChart data={chartData} accentColor="#FC4C02" />
       </div>
@@ -285,7 +285,7 @@ export function TabStats({ activities }: { activities: CardioActivity[] }) {
       <DayHeatmap activities={activities} />
 
       {(fastestKm || longestRun) && (
-        <div className="rounded-xl bg-[#1A1A1A] p-4">
+        <div className="surface p-4">
           <p className="text-xs font-medium text-neutral-400 mb-3 flex items-center gap-1.5">
             <Trophy className="h-3 w-3 text-amber-400" /> Persönliche Rekorde
           </p>

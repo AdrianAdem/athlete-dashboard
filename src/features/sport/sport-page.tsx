@@ -23,7 +23,7 @@ export function SportPage() {
           return (
             <button
               key={s.path}
-              className="flex flex-col items-center gap-3 rounded-xl bg-card p-5 transition-all active:scale-[0.97]"
+              className="flex flex-col items-center gap-3 surface p-5 transition-all active:scale-[0.97]"
               onClick={() => navigate(s.path)}
             >
               <Icon className={cn("h-7 w-7", s.color)} />

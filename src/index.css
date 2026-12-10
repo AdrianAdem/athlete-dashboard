@@ -5,24 +5,30 @@
   /* Dark-first premium fitness theme — warm-tinted neutrals */
   --color-background: oklch(0.145 0.006 70);
   --color-foreground: oklch(0.96 0.005 70);
-  --color-card: oklch(0.195 0.006 70);
+  /* Surfaces are translucent glass over the near-black page, as in V5. */
+  --color-card: rgb(255 255 255 / 0.055);
   --color-card-foreground: oklch(0.96 0.005 70);
-  --color-popover: oklch(0.21 0.006 70);
+  --color-popover: oklch(0.2 0.006 70);
   --color-popover-foreground: oklch(0.96 0.005 70);
-  --color-primary: oklch(0.98 0.003 70);
+  --color-primary: #f3f0ea;
   --color-primary-foreground: oklch(0.145 0.006 70);
-  --color-secondary: oklch(0.22 0.006 70);
+  --color-secondary: rgb(255 255 255 / 0.09);
   --color-secondary-foreground: oklch(0.9 0.005 70);
-  --color-muted: oklch(0.21 0.006 70);
-  --color-muted-foreground: oklch(0.55 0.008 70);
-  --color-accent: oklch(0.26 0.006 70);
+  --color-muted: rgb(255 255 255 / 0.07);
+  --color-muted-foreground: rgb(244 244 246 / 0.56);
+  --color-accent: rgb(255 255 255 / 0.12);
   --color-accent-foreground: oklch(0.96 0.005 70);
   --color-destructive: oklch(0.55 0.22 27);
   --color-destructive-foreground: oklch(0.98 0.003 70);
-  --color-border: oklch(0.26 0.006 70);
-  --color-input: oklch(0.26 0.006 70);
+  --color-border: rgb(255 255 255 / 0.1);
+  --color-input: rgb(255 255 255 / 0.16);
   --color-ring: oklch(0.98 0.003 70);
   --radius: 0.75rem;
+  /* The old pages paint chips and fields in neutral-700..900; as glass tints
+     they pick up the colour behind them like the rest of V5. */
+  --color-neutral-700: rgb(255 255 255 / 0.15);
+  --color-neutral-800: rgb(255 255 255 / 0.085);
+  --color-neutral-900: rgb(255 255 255 / 0.045);
 
   --color-success: oklch(0.72 0.19 145);
   --color-warning: oklch(0.75 0.18 75);
@@ -102,4 +108,13 @@
 }
 .leaflet-control-attribution a {
   color: oklch(0.7 0.008 70) !important;
+}
+
+/* Glass surface for the content blocks of the older pages (was rounded-xl bg-card). */
+@utility surface {
+  border-radius: 22px;
+  background: var(--color-card);
+  box-shadow:
+    inset 0 0 0 0.75px rgb(255 255 255 / 0.1),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
 }

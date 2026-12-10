@@ -79,7 +79,7 @@ function WeekDashboard({ activities }: { activities: CardioActivity[] }) {
   const today = getDayOfWeek(new Date());
 
   return (
-    <div className="rounded-2xl bg-[#1A1A1A] p-4 space-y-3">
+    <div className="surface p-4 space-y-3">
       {/* Big km number */}
       <div className="flex items-end justify-between">
         <div>
@@ -283,10 +283,7 @@ function ActivityCard({
   const { icon, label, accent, date: dateStr } = useActivityMeta(activity);
 
   return (
-    <div
-      className="rounded-2xl bg-[#1A1A1A] overflow-hidden"
-      style={{ borderLeft: `3px solid ${accent}` }}
-    >
+    <div className="surface overflow-hidden" style={{ borderLeft: `3px solid ${accent}` }}>
       <div className="flex items-center gap-3 px-4 pt-3.5 pb-2.5 cursor-pointer" onClick={onClick}>
         <div
           className="flex h-9 w-9 items-center justify-center rounded-full text-base"
@@ -397,7 +394,7 @@ function CompactCard({
   return (
     <div
       onClick={onClick}
-      className="flex items-center gap-3 rounded-xl bg-[#1A1A1A] p-3 cursor-pointer active:scale-[0.98] transition-transform"
+      className="flex items-center gap-3 surface p-3 cursor-pointer active:scale-[0.98] transition-transform"
       style={{ borderLeft: `3px solid ${accent}` }}
     >
       <span className="text-lg">{icon}</span>
@@ -635,7 +632,7 @@ export function AusdauerPage() {
 
       {/* Connected but empty */}
       {stravaConnected && activities.length === 0 && (
-        <div className="flex flex-col items-center gap-4 rounded-xl bg-[#1A1A1A] py-12 text-center">
+        <div className="flex flex-col items-center gap-4 surface py-12 text-center">
           <Activity className="h-12 w-12 text-neutral-600" />
           <div>
             <p className="text-sm text-neutral-400">Keine Aktivitäten</p>

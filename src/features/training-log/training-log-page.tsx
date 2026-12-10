@@ -156,7 +156,7 @@ export function TrainingLogPage() {
         </div>
         <div className="space-y-2 px-2 pb-4">
           {summary.exercises.map((ex, i) => (
-            <div key={i} className="flex items-center justify-between rounded-xl bg-card p-4">
+            <div key={i} className="flex items-center justify-between surface p-4">
               <div>
                 <p className="text-sm font-medium">{ex.name}</p>
                 <p className="text-xs text-neutral-500">{ex.muscle_group}</p>
@@ -395,11 +395,11 @@ export function TrainingLogPage() {
     <div className="space-y-4 p-4">
       <h1 className="text-2xl font-bold">Training loggen</h1>
       {availableDays.length === 0 ? (
-        <div className="rounded-xl bg-card py-8 text-center text-neutral-500">
+        <div className="surface py-8 text-center text-neutral-500">
           Kein aktiver Trainingsplan. Erstelle zuerst einen Plan.
         </div>
       ) : (
-        <div className="rounded-xl bg-card p-4 space-y-4">
+        <div className="surface p-4 space-y-4">
           <p className="text-sm text-neutral-500">Wähle den Trainingstag:</p>
           <div className="flex flex-wrap gap-2">
             {availableDays.map((d) => (
@@ -429,7 +429,7 @@ export function TrainingLogPage() {
         <div className="space-y-3">
           <h2 className="text-sm font-medium text-neutral-400">Letzte Workouts</h2>
           {history.map((day) => (
-            <div key={day.date} className="rounded-xl bg-card p-4 space-y-2">
+            <div key={day.date} className="surface p-4 space-y-2">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <Calendar className="h-4 w-4 text-neutral-500" />
                 {new Date(day.date + "T00:00:00").toLocaleDateString("de-DE", {

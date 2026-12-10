@@ -58,6 +58,15 @@
   --marker: #ffe14d;
   --mute: rgba(244, 244, 246, 0.56);
   --w-radius: 30px;
+  /* Plate bodies for small accents (icon chips, chart series) outside widgets. */
+  --plate-red: #e0263a;
+  --plate-blue: #2f63f0;
+  --plate-yellow: #e2b714;
+  --plate-green: #16a34a;
+  --plate-violet: #7c4ddb;
+  --plate-teal: #0fa3a8;
+  --plate-orange: #e25a12;
+  --plate-slate: #4a4a55;
 }
 
 /* ---------- Tab bar ---------- */
@@ -609,4 +618,58 @@
   box-shadow:
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.75),
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- Page surfaces ---------- */
+/* Neutral glass panel: the calm counterpart to the coloured plates. */
+.panel {
+  position: relative;
+  border-radius: 26px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow:
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.panel:has(> .list-row) {
+  padding: 4px 0;
+}
+.list-row {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.list-row + .list-row {
+  box-shadow: inset 0 0.75px 0 rgba(255, 255, 255, 0.08);
+}
+.list-row-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--plate-slate);
+  color: #fff;
+}
+.glass-sheet {
+  background: rgba(28, 27, 30, 0.82);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 -10px 40px rgba(0, 0, 0, 0.4);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-sheet,
+  .glass-field {
+    background: #1c1b1e;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

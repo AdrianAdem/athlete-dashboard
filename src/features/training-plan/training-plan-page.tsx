@@ -303,7 +303,7 @@ export function TrainingPlanPage() {
 
       {/* New Plan Form */}
       {showNewPlan && (
-        <div className="rounded-xl bg-card p-4 space-y-4">
+        <div className="surface p-4 space-y-4">
           <div className="flex items-center justify-between">
             <p className="font-semibold">Neuer Trainingsplan</p>
             <button onClick={() => setShowNewPlan(false)}>
@@ -463,7 +463,7 @@ export function TrainingPlanPage() {
       {/* Active Plan */}
       {activePlan && !showNewPlan && (
         <>
-          <div className="rounded-xl bg-card p-4">
+          <div className="surface p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-semibold">{activePlan.name}</p>
@@ -496,7 +496,7 @@ export function TrainingPlanPage() {
                   onDragEnter={() => handleDragEnter(ex.id)}
                   onDragEnd={handleDragEnd}
                   onDragOver={(e) => e.preventDefault()}
-                  className={`flex items-center gap-3 rounded-xl bg-card p-3 transition-all ${
+                  className={`flex items-center gap-3 surface p-3 transition-all ${
                     dragId === ex.id ? "opacity-50 scale-95" : ""
                   }`}
                 >
@@ -531,7 +531,7 @@ export function TrainingPlanPage() {
 
           {/* Add exercise to existing plan */}
           {showAddExercise ? (
-            <div className="rounded-xl bg-card p-4 space-y-3">
+            <div className="surface p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-medium">Übung hinzufügen</p>
                 <button onClick={() => setShowAddExercise(false)}>
@@ -608,7 +608,7 @@ export function TrainingPlanPage() {
           ) : (
             <button
               onClick={() => setShowAddExercise(true)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-card p-3 text-sm text-neutral-400 active:scale-[0.98]"
+              className="flex w-full items-center justify-center gap-2 surface p-3 text-sm text-neutral-400 active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" /> Übung hinzufügen
             </button>
@@ -618,7 +618,7 @@ export function TrainingPlanPage() {
 
       {/* No plan */}
       {!activePlan && !showNewPlan && (
-        <div className="rounded-xl bg-card py-8 text-center text-neutral-500">
+        <div className="surface py-8 text-center text-neutral-500">
           Kein aktiver Trainingsplan. Erstelle einen neuen Plan.
         </div>
       )}

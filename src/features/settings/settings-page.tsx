@@ -308,7 +308,7 @@ export function SettingsPage() {
       <h1 className="text-2xl font-bold">Einstellungen</h1>
 
       {/* Profile */}
-      <div className="rounded-xl bg-card p-4 space-y-4">
+      <div className="surface p-4 space-y-4">
         <p className="text-sm font-medium text-neutral-400">Profil</p>
         <div className="space-y-1">
           <label className="text-xs text-neutral-500">Name</label>
@@ -343,7 +343,7 @@ export function SettingsPage() {
       </div>
 
       {/* Daily goals */}
-      <div className="rounded-xl bg-card p-4 space-y-4">
+      <div className="surface p-4 space-y-4">
         <p className="text-sm font-medium text-neutral-400">Tagesziele</p>
         <p className="text-xs text-neutral-600">
           Makros leer lassen = automatisch aus Kalorienziel und Körpergewicht. Richtwerte, keine
@@ -431,7 +431,7 @@ export function SettingsPage() {
       )}
 
       {/* Connections */}
-      <div className="rounded-xl bg-card p-4 space-y-4">
+      <div className="surface p-4 space-y-4">
         <p className="text-sm font-medium text-neutral-400">Verbindungen</p>
 
         {stravaMsg && (
@@ -535,7 +535,7 @@ export function SettingsPage() {
       <LegalLinks className="text-center text-xs text-neutral-500" />
 
       {/* Account */}
-      <div className="rounded-xl bg-card p-4 space-y-3">
+      <div className="surface p-4 space-y-3">
         <p className="text-xs text-neutral-400">Angemeldet als {session?.user.email ?? "Demo"}</p>
         {!IS_DEMO && (
           <button

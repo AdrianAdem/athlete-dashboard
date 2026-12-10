@@ -809,7 +809,7 @@ export function NutritionWaterPage() {
         </p>
       )}
       {/* Hero card — centered ring with Gegessen / Übrig / Wasser */}
-      <div className="rounded-2xl bg-card p-5">
+      <div className="surface p-5">
         <div className="flex items-center justify-between mb-1">
           <h1 className="text-lg font-bold">Ernährung</h1>
           <button
@@ -928,7 +928,7 @@ export function NutritionWaterPage() {
 
       {activeTab === "water" ? (
         <div className="space-y-3">
-          <div className="flex flex-col items-center gap-4 rounded-2xl bg-card p-6">
+          <div className="flex flex-col items-center gap-4 surface p-6">
             <RingProgress
               value={waterTotalMl}
               max={waterGoalMl}
@@ -954,10 +954,7 @@ export function NutritionWaterPage() {
           </div>
           <div className="space-y-1.5">
             {waterLogs.map((log) => (
-              <div
-                key={log.id}
-                className="flex items-center justify-between rounded-xl bg-card p-3 text-sm"
-              >
+              <div key={log.id} className="flex items-center justify-between surface p-3 text-sm">
                 <span>{log.amount_ml} ml</span>
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-neutral-500">
@@ -997,7 +994,7 @@ export function NutritionWaterPage() {
           {logs
             .filter((l) => l.meal_type === activeTab)
             .map((item) => (
-              <div key={item.id} className="flex items-center gap-3 rounded-2xl bg-card p-3.5">
+              <div key={item.id} className="flex items-center gap-3 surface p-3.5">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-800">
                   <Apple className="h-5 w-5 text-neutral-500" />
                 </div>
@@ -1030,7 +1027,7 @@ export function NutritionWaterPage() {
 
           {/* Add food section */}
           {showAddForm ? (
-            <div className="rounded-xl bg-card p-4 space-y-3">
+            <div className="surface p-4 space-y-3">
               {/* Mode selector: Search / Barcode / AI */}
               {!addMode && !foodName && (
                 <>
@@ -1325,7 +1322,7 @@ export function NutritionWaterPage() {
           ) : (
             <button
               onClick={() => setShowAddForm(true)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-card p-3 text-sm text-neutral-400 active:scale-[0.98]"
+              className="flex w-full items-center justify-center gap-2 surface p-3 text-sm text-neutral-400 active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" /> Essen hinzufügen
             </button>

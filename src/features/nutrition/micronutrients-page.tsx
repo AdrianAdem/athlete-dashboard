@@ -155,10 +155,7 @@ export function MicronutrientsPage() {
           const pct = Math.min((value / field.rda) * 100, 100);
           const hasData = !!field.sourceField;
           return (
-            <div
-              key={field.key}
-              className={`rounded-xl bg-card p-3 ${!hasData ? "opacity-50" : ""}`}
-            >
+            <div key={field.key} className={`surface p-3 ${!hasData ? "opacity-50" : ""}`}>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-sm font-medium">{field.label}</span>
                 <span className="text-xs text-neutral-500">
