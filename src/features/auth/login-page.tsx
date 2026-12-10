@@ -35,11 +35,8 @@ function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden px-6 pt-[max(env(safe-area-inset-top),48px)] pb-[max(env(safe-area-inset-bottom),24px)]">
       <div aria-hidden className="auth-glow" />
-      <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col">
-        {/* Negative margins trim the empty icon padding around the lanes. */}
-        <TrackMark className="pointer-events-none mx-auto -mt-[22px] -mb-[24px] w-[196px] shrink-0 opacity-90" />
-        {children}
-      </div>
+      <TrackMark className="pointer-events-none absolute -top-[10px] left-1/2 w-[118%] max-w-[600px] -translate-x-1/2 opacity-90" />
+      <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col">{children}</div>
     </div>
   );
 }
@@ -129,7 +126,7 @@ export function LoginPage() {
   if (sentTo) {
     return (
       <AuthShell>
-        <div className="mt-4">
+        <div className="mt-[19vh]">
           <MailCheck className="mb-5 h-9 w-9 text-[#ffb347]" strokeWidth={1.75} aria-hidden />
           <h1 className="text-[40px] leading-[0.95] font-black tracking-[-0.03em] [font-stretch:125%]">
             Postfach
@@ -171,7 +168,7 @@ export function LoginPage() {
           </button>
         </div>
       )}
-      <div className="mt-4 mb-6">
+      <div className="mt-[19vh] mb-6">
         <p className="mb-2 text-[13px] font-semibold tracking-[0.08em] text-[var(--mute)] uppercase">
           Athlete
         </p>
@@ -304,7 +301,7 @@ export function NewPasswordPage() {
 
   return (
     <AuthShell>
-      <form onSubmit={submit} className="mt-4 space-y-3">
+      <form onSubmit={submit} className="mt-[19vh] space-y-3">
         <h1 className="mb-6 text-[40px] leading-[0.95] font-black tracking-[-0.03em] [font-stretch:125%]">
           Neues
           <br />
