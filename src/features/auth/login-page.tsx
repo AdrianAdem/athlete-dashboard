@@ -6,9 +6,9 @@ import { LegalLinks } from "@/features/legal/legal-layout";
 import type { FormEvent } from "react";
 import { useAuth } from "@/lib/auth";
 import type { OAuthProvider } from "@/lib/auth";
-import type { ReactNode } from "react";
 import { GlassButton } from "@/components/glass/glass-button";
-import { TrackMark, AppleLogo, GoogleLogo } from "./brand-marks";
+import { AppleLogo, GoogleLogo } from "./brand-marks";
+import { AuthShell } from "./auth-shell";
 
 type Mode = "signin" | "signup" | "reset";
 
@@ -29,17 +29,6 @@ const field =
   "glass-field h-[52px] w-full px-[18px] text-[16px] text-white placeholder:text-[var(--mute)]";
 const solid =
   "flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full text-[16px] font-semibold transition-[scale] active:scale-[0.98] disabled:opacity-60";
-
-/** Shared backdrop: the app icon's track glows behind the glass controls. */
-function AuthShell({ children }: { children: ReactNode }) {
-  return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden px-6 pt-[max(env(safe-area-inset-top),48px)] pb-[max(env(safe-area-inset-bottom),24px)]">
-      <div aria-hidden className="auth-glow" />
-      <TrackMark className="pointer-events-none absolute -top-[10px] left-1/2 w-[118%] max-w-[600px] -translate-x-1/2 opacity-90" />
-      <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col">{children}</div>
-    </div>
-  );
-}
 
 const SIGNUP_PATH = "/registrieren";
 

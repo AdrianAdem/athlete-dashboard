@@ -12,9 +12,12 @@ import {
   Play,
   X,
   Trophy,
-  TrendingUp,
-  TrendingDown,
 } from "lucide-react";
+import { PageHeader } from "@/components/glass/page-header";
+import { GlassButton } from "@/components/glass/glass-button";
+import { Num } from "@/components/glass/num";
+import { matrixNumber } from "@/components/glass/dot-matrix-glyphs";
+import { WidgetCard } from "@/features/dashboard/widget-card";
 import { useNavigate } from "react-router-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -79,73 +82,58 @@ function WeekDashboard({ activities }: { activities: CardioActivity[] }) {
   const today = getDayOfWeek(new Date());
 
   return (
-    <div className="surface p-4 space-y-3">
-      {/* Big km number */}
-      <div className="flex items-end justify-between">
-        <div>
-          <p className="text-3xl font-black tabular-nums">
-            {weekKm.toFixed(1)} <span className="text-base font-semibold text-neutral-500">km</span>
-          </p>
-          <p className="text-[10px] text-neutral-500 mt-0.5">Diese Woche</p>
-        </div>
-        {prevKm > 0 && (
-          <span
-            className={cn(
-              "flex items-center gap-0.5 text-[11px] font-medium",
-              diff >= 0 ? "text-green-400" : "text-red-400",
-            )}
-          >
-            {diff >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-            {diff >= 0 ? "+" : ""}
-            {diff.toFixed(1)} km
-          </span>
-        )}
-      </div>
-
-      {/* Secondary stats */}
-      <div className="flex gap-4 text-xs">
-        <span className="text-neutral-400">
-          <Clock className="inline h-3 w-3 mr-1 text-green-400" />
-          {formatDuration(weekTime)}
-        </span>
-        <span className="text-neutral-400">
-          {weekCount} Aktivität{weekCount !== 1 ? "en" : ""}
-        </span>
-        {avgPace && (
-          <span className="text-neutral-400">
-            <Gauge className="inline h-3 w-3 mr-1 text-purple-400" />
-            {formatPace(avgPace)} /km
-          </span>
-        )}
-      </div>
-
-      {/* Daily bar chart */}
-      <div className="flex items-end gap-1 h-8">
-        {dailyKm.map((km, i) => (
-          <div key={i} className="flex-1 flex flex-col items-center gap-0.5">
-            <div
-              className="w-full rounded-sm transition-all"
-              style={{
-                height: `${Math.max((km / maxDay) * 24, km > 0 ? 3 : 1)}px`,
-                backgroundColor: i === today ? "#FC4C02" : km > 0 ? "rgba(252,76,2,0.4)" : "#222",
-              }}
-            />
+    <div className="h-[250px]">
+      <WidgetCard
+        color="blue"
+        title="Diese Woche"
+        sub={`${weekCount} Aktivität${weekCount !== 1 ? "en" : ""} · ${formatDuration(weekTime)}`}
+        foot={
+          <>
+            <span>
+              {prevKm > 0
+                ? `${diff >= 0 ? "+" : "−"}${Math.abs(diff).toFixed(1).replace(".", ",")} km zur Vorwoche`
+                : "Erste Woche"}
+            </span>
+            {avgPace && <span>{formatPace(avgPace)} /km</span>}
+          </>
+        }
+      >
+        <div className="w-mid">
+          <Num
+            text={matrixNumber(weekKm, 1)}
+            unit="km"
+            dot={7}
+            label={`${weekKm.toFixed(1)} Kilometer diese Woche`}
+          />
+          {/* Daily distance, Monday to Sunday; today carries the yellow marker */}
+          <div className="flex h-9 w-full items-end gap-1.5" aria-hidden="true">
+            {dailyKm.map((km, i) => (
+              <div key={i} className="flex flex-1 flex-col items-center gap-1">
+                <div
+                  className="w-2.5 rounded-full"
+                  style={{
+                    height: `${Math.max((km / maxDay) * 26, 4)}px`,
+                    background:
+                      i === today
+                        ? "var(--marker)"
+                        : km > 0
+                          ? "rgba(255,255,255,0.85)"
+                          : "rgba(255,255,255,0.2)",
+                  }}
+                />
+                <span
+                  className={cn(
+                    "text-[9px] font-semibold",
+                    i === today ? "text-white" : "text-white/55",
+                  )}
+                >
+                  {days[i]}
+                </span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      <div className="flex gap-1">
-        {days.map((d, i) => (
-          <span
-            key={i}
-            className={cn(
-              "flex-1 text-center text-[8px]",
-              i === today ? "text-neutral-300 font-bold" : "text-neutral-600",
-            )}
-          >
-            {d}
-          </span>
-        ))}
-      </div>
+        </div>
+      </WidgetCard>
     </div>
   );
 }
@@ -605,21 +593,23 @@ export function AusdauerPage() {
   }
 
   return (
-    <div className="space-y-3 p-4 pb-24">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Ausdauer</h1>
-        {stravaConnected && (
-          <button
-            onClick={handleSync}
-            disabled={syncing}
-            className="flex items-center gap-1.5 rounded-lg bg-neutral-800 px-3 py-2 text-xs font-medium active:scale-[0.97]"
-          >
-            <RefreshCw className={cn("h-3 w-3", syncing && "animate-spin")} />
-            {syncing ? "Sync..." : "Sync"}
-          </button>
-        )}
-      </div>
+    <div className="space-y-3 p-4 pb-28">
+      <PageHeader
+        className="-mx-4 -mt-4 pb-1"
+        kicker="Laufen & Rad"
+        title="Ausdauer"
+        actions={
+          stravaConnected ? (
+            <GlassButton className="px-4" onClick={handleSync} disabled={syncing}>
+              <RefreshCw
+                className={cn("h-[18px] w-[18px]", syncing && "animate-spin")}
+                aria-hidden
+              />
+              <span>{syncing ? "Sync…" : "Sync"}</span>
+            </GlassButton>
+          ) : undefined
+        }
+      />
 
       {loadError && (
         <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-400">
@@ -645,14 +635,14 @@ export function AusdauerPage() {
 
       {/* Sub-tab navigation */}
       {activities.length > 0 && (
-        <div className="flex gap-1 rounded-lg bg-neutral-900 p-1">
+        <div className="flex gap-1 rounded-full bg-white/[0.06] p-1 shadow-[inset_0_0_0_0.75px_rgba(255,255,255,0.1)]">
           {SUB_TABS.map((tab) => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
               className={cn(
-                "flex-1 rounded-md py-1.5 text-xs font-medium transition-colors",
-                activeTab === tab.key ? "bg-neutral-700 text-white" : "text-neutral-500",
+                "h-9 flex-1 rounded-full text-[13px] font-semibold transition-colors",
+                activeTab === tab.key ? "bg-[#f3f0ea] text-[#0c0b0a]" : "text-white/60",
               )}
             >
               {tab.label}

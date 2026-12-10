@@ -1,4 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { PageHeader } from "@/components/glass/page-header";
+import { GlassPanel } from "@/components/glass/glass-panel";
+import { GlassButton } from "@/components/glass/glass-button";
+import { Num, de } from "@/components/glass/num";
+import { Ticks } from "@/components/glass/instruments";
+import { WidgetCard } from "@/features/dashboard/widget-card";
 import {
   Plus,
   Search,
@@ -15,7 +21,6 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
-  Calendar,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
@@ -808,88 +813,100 @@ export function NutritionWaterPage() {
           {notice}
         </p>
       )}
-      {/* Hero card — centered ring with Gegessen / Übrig / Wasser */}
-      <div className="surface p-5">
-        <div className="flex items-center justify-between mb-1">
-          <h1 className="text-lg font-bold">Ernährung</h1>
-          <button
+      <PageHeader
+        className="-mx-4 -mt-4 pb-1"
+        kicker="Essen & Trinken"
+        title="Ernährung"
+        actions={
+          <GlassButton
+            aria-label="Mikronährstoffe"
             onClick={() => navigate(`/ernaehrung/mikro?date=${selectedDate}`)}
-            className="flex items-center gap-1.5 rounded-lg bg-neutral-800 px-2.5 py-1.5 transition-all active:scale-95"
           >
-            <Pill className="h-3.5 w-3.5 text-emerald-400" />
-            <span className="text-[10px] font-medium text-neutral-400">Mikro</span>
-          </button>
-        </div>
+            <Pill className="h-5 w-5" aria-hidden />
+          </GlassButton>
+        }
+      />
 
-        {/* Date navigation — centered */}
-        <div className="flex items-center justify-center gap-3 mb-3">
-          <button
-            onClick={() => setSelectedDate(shiftDate(selectedDate, -1))}
-            className="rounded-lg p-1.5 transition-all active:scale-90"
-          >
-            <ChevronLeft className="h-5 w-5 text-neutral-400" />
-          </button>
-          <button
-            onClick={() => setSelectedDate(todayString())}
-            className="flex items-center gap-1.5"
-          >
-            <Calendar className="h-3.5 w-3.5 text-neutral-500" />
-            <span className="text-sm font-medium">{formatDateLabel(selectedDate)}</span>
-          </button>
-          <button
-            onClick={() => setSelectedDate(shiftDate(selectedDate, 1))}
-            className={`rounded-lg p-1.5 transition-all active:scale-90 ${isToday ? "opacity-30 pointer-events-none" : ""}`}
-          >
-            <ChevronRight className="h-5 w-5 text-neutral-400" />
-          </button>
-        </div>
+      {/* Day stepper */}
+      <div className="flex items-center justify-between rounded-full bg-white/[0.06] p-1 shadow-[inset_0_0_0_0.75px_rgba(255,255,255,0.1)]">
+        <button
+          type="button"
+          aria-label="Vorheriger Tag"
+          className="grid h-10 w-11 place-items-center rounded-full active:bg-white/10"
+          onClick={() => setSelectedDate(shiftDate(selectedDate, -1))}
+        >
+          <ChevronLeft className="h-5 w-5" aria-hidden />
+        </button>
+        <button
+          type="button"
+          className="h-10 flex-1 text-[15px] font-semibold"
+          onClick={() => setSelectedDate(todayString())}
+        >
+          {formatDateLabel(selectedDate)}
+        </button>
+        <button
+          type="button"
+          aria-label="Nächster Tag"
+          disabled={isToday}
+          className="grid h-10 w-11 place-items-center rounded-full active:bg-white/10 disabled:opacity-30"
+          onClick={() => setSelectedDate(shiftDate(selectedDate, 1))}
+        >
+          <ChevronRight className="h-5 w-5" aria-hidden />
+        </button>
+      </div>
 
-        <div className="flex items-center justify-around py-3">
-          <div className="flex flex-col items-center gap-1">
-            <span className="text-xs text-neutral-500">Gegessen</span>
-            <span className="text-xl font-bold">{totals.calories}</span>
+      {/* Hero: the home calorie widget at full size, for the selected day */}
+      <div className="h-[248px]">
+        <WidgetCard
+          color="red"
+          title="Kalorien"
+          sub={formatDateLabel(selectedDate)}
+          foot={
+            <>
+              <span>{remaining >= 0 ? `${de(remaining)} übrig` : `${de(-remaining)} drüber`}</span>
+              <span>
+                Wasser {(waterTotalMl / 1000).toLocaleString("de-DE", { maximumFractionDigits: 1 })}{" "}
+                L
+              </span>
+            </>
+          }
+        >
+          <div className="w-mid">
+            <Num
+              text={String(Math.round(totals.calories))}
+              unit="kcal"
+              dot={7}
+              label={`${de(totals.calories)} kcal`}
+            />
+            <div className="w-scale" aria-label={`Ziel ${de(goals.calories)} kcal`}>
+              <span>0</span>
+              <Ticks value={totals.calories / goals.calories} />
+              <span>{de(goals.calories)}</span>
+            </div>
           </div>
+        </WidgetCard>
+      </div>
 
-          <RingProgress
-            value={totals.calories}
-            max={goals.calories}
-            size={120}
-            strokeWidth={8}
-            color={remaining >= 0 ? "#22c55e" : "#ef4444"}
-          >
-            <span className="text-[10px] text-neutral-500">Übrig</span>
-            <span className={`text-2xl font-bold ${remaining < 0 ? "text-red-500" : ""}`}>
-              {Math.abs(remaining)}
-            </span>
-            <span className="text-[9px] text-neutral-600">Ziel {goals.calories} kcal</span>
-          </RingProgress>
-
-          <div className="flex flex-col items-center gap-1">
-            <span className="text-xs text-neutral-500">Wasser</span>
-            <span className="text-xl font-bold">{(waterTotalMl / 1000).toFixed(1)}L</span>
-          </div>
-        </div>
-
-        {/* Macro bars — 3 column */}
-        <div className="grid grid-cols-3 gap-3 pt-2">
+      <GlassPanel>
+        <div className="grid grid-cols-3 gap-3">
           <MacroCard
             label="Kohlenhydrate"
             current={totals.carbs}
             goal={goals.carbs}
-            color="#f59e0b"
+            color="var(--plate-yellow)"
           />
           <MacroCard
             label="Protein"
             current={totals.protein}
             goal={goals.protein}
-            color="#22c55e"
+            color="var(--plate-green)"
           />
-          <MacroCard label="Fett" current={totals.fat} goal={goals.fat} color="#ef4444" />
+          <MacroCard label="Fett" current={totals.fat} goal={goals.fat} color="var(--plate-red)" />
         </div>
-      </div>
+      </GlassPanel>
 
       {/* Meal + Water tabs — pill style */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
+      <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
         {mealConfig.map((meal) => {
           const mealCal = mealTotals(meal.type);
           const isActive = activeTab === meal.type;
@@ -901,8 +918,8 @@ export function NutritionWaterPage() {
                 setShowAddForm(false);
                 resetForm();
               }}
-              className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-all ${
-                isActive ? "bg-white text-black" : "bg-card text-neutral-400"
+              className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full! px-4 text-[13px] font-semibold transition-all ${
+                isActive ? "bg-[#f3f0ea] text-[#0c0b0a]" : "surface text-white/70"
               }`}
             >
               <meal.icon className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -917,8 +934,8 @@ export function NutritionWaterPage() {
             setShowAddForm(false);
             resetForm();
           }}
-          className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-all ${
-            activeTab === "water" ? "bg-blue-500 text-white" : "bg-card text-neutral-400"
+          className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full! px-4 text-[13px] font-semibold transition-all ${
+            activeTab === "water" ? "bg-[var(--plate-blue)] text-white" : "surface text-white/70"
           }`}
         >
           <Droplets className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -934,7 +951,7 @@ export function NutritionWaterPage() {
               max={waterGoalMl}
               size={110}
               strokeWidth={8}
-              color="#3b82f6"
+              color="var(--plate-blue)"
             >
               <Droplets className="h-5 w-5 text-blue-400" />
               <span className="text-lg font-bold">{waterTotalMl}ml</span>

@@ -1,34 +1,44 @@
-import { useNavigate } from "react-router-dom";
 import { CheckSquare, ClipboardList, Dumbbell, BarChart3, Scale, FileText } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/glass/page-header";
+import { WidgetCard, type WidgetColor } from "@/features/dashboard/widget-card";
 
-const sections = [
-  { path: "/sport/todos", label: "Aufgaben", icon: CheckSquare, color: "text-blue-400" },
-  { path: "/sport/plan", label: "Trainingsplan", icon: ClipboardList, color: "text-green-500" },
-  { path: "/sport/loggen", label: "Training loggen", icon: Dumbbell, color: "text-orange-500" },
-  { path: "/sport/gewicht", label: "Gewicht", icon: Scale, color: "text-purple-400" },
-  { path: "/sport/statistiken", label: "Statistiken", icon: BarChart3, color: "text-cyan-400" },
-  { path: "/sport/berichte", label: "Wochenberichte", icon: FileText, color: "text-pink-400" },
-] as const;
+// Each section keeps one plate colour, the same family as the home widgets.
+const sections: {
+  path: string;
+  label: string;
+  sub: string;
+  icon: typeof Dumbbell;
+  color: WidgetColor;
+}[] = [
+  { path: "/sport/loggen", label: "Training", sub: "Loggen", icon: Dumbbell, color: "green" },
+  { path: "/sport/plan", label: "Trainingsplan", sub: "Woche", icon: ClipboardList, color: "teal" },
+  { path: "/sport/todos", label: "Aufgaben", sub: "Heute", icon: CheckSquare, color: "blue" },
+  { path: "/sport/gewicht", label: "Gewicht", sub: "Verlauf", icon: Scale, color: "yellow" },
+  {
+    path: "/sport/statistiken",
+    label: "Statistiken",
+    sub: "Fortschritt",
+    icon: BarChart3,
+    color: "violet",
+  },
+  { path: "/sport/berichte", label: "Berichte", sub: "Pro Woche", icon: FileText, color: "orange" },
+];
 
 export function SportPage() {
-  const navigate = useNavigate();
-
   return (
-    <div className="p-4">
-      <h1 className="mb-4 text-2xl font-bold">Sport</h1>
-      <div className="grid grid-cols-2 gap-3">
+    <div className="pb-28">
+      <PageHeader kicker="Krafttraining & Körper" title="Sport" />
+      <div className="grid auto-rows-[156px] grid-cols-2 gap-3 px-4">
         {sections.map((s) => {
           const Icon = s.icon;
           return (
-            <button
-              key={s.path}
-              className="flex flex-col items-center gap-3 surface p-5 transition-all active:scale-[0.97]"
-              onClick={() => navigate(s.path)}
-            >
-              <Icon className={cn("h-7 w-7", s.color)} />
-              <span className="text-xs font-medium text-neutral-300">{s.label}</span>
-            </button>
+            <WidgetCard key={s.path} color={s.color} title={s.label} sub={s.sub} to={s.path}>
+              <Icon
+                className="mt-auto ml-auto h-11 w-11 text-white/90"
+                strokeWidth={1.6}
+                aria-hidden
+              />
+            </WidgetCard>
           );
         })}
       </div>

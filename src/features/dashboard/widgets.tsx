@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Check, Dumbbell, Flame, TrendingUp } from "lucide-react";
 import { cn, daysFromToday, todayString } from "@/lib/utils";
 import { getGarminData, type GarminHealthData } from "@/lib/garmin-service";
-import { DotMatrix } from "@/components/glass/dot-matrix";
+import { Num, de } from "@/components/glass/num";
 import { matrixNumber } from "@/components/glass/dot-matrix-glyphs";
 import { Bars, Ring, Ticks, Trend, Wave } from "@/components/glass/instruments";
 import type { WidgetId, WidgetSize } from "@/lib/dashboard-layout";
@@ -18,28 +18,6 @@ export interface WidgetProps {
   reload: () => void;
   toggleTodo: (todo: DashboardData["todos"][number]) => void;
   todoError: boolean;
-}
-
-const de = (n: number) => n.toLocaleString("de-DE");
-
-/** Numeral with its unit set small and high, like the references. */
-function Num({
-  text,
-  unit,
-  dot,
-  label,
-}: {
-  text: string;
-  unit?: string;
-  dot: number;
-  label: string;
-}) {
-  return (
-    <div className="w-num">
-      <DotMatrix text={text} dot={dot} gap={dot * 0.36} label={label} />
-      {unit && <sup aria-hidden="true">{unit}</sup>}
-    </div>
-  );
 }
 
 function Kalorien({ size, editing, data, state, reload }: WidgetProps) {

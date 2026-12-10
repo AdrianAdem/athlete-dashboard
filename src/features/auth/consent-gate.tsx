@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { AuthShell } from "./auth-shell";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { IS_DEMO } from "@/lib/demo-client";
@@ -72,45 +73,69 @@ export function ConsentGate({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-6">
-      <div className="w-full max-w-sm space-y-4">
-        <h1 className="text-xl font-bold">Einwilligung</h1>
-        <p className="text-sm text-neutral-300">
+    <AuthShell>
+      <div className="mt-[19vh] mb-6">
+        <p className="mb-2 text-[13px] font-semibold tracking-[0.08em] text-[var(--mute)] uppercase">
+          Einwilligung
+        </p>
+        <h1 className="text-[40px] leading-[0.95] font-black tracking-[-0.03em] [font-stretch:125%]">
+          Deine
+          <br />
+          Daten
+        </h1>
+      </div>
+      <div className="panel space-y-4">
+        <p className="text-[15px] leading-relaxed text-white/85">
           Die App speichert Gesundheitsdaten (Training, Ernährung, Körperwerte, Aktivitäten) in
           deinem Konto. Dafür brauche ich deine ausdrückliche Einwilligung. Du kannst sie jederzeit
           widerrufen, indem du dein Konto in den Einstellungen löschst.
         </p>
-        <label className="flex items-start gap-2 text-xs text-neutral-400">
+        <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-white/75">
           <input
             type="checkbox"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
-            className="mt-0.5"
+            className="glass-check mt-px"
           />
           <span>
             Ich habe die{" "}
-            <Link to="/datenschutz" target="_blank" className="underline">
+            <Link to="/datenschutz" target="_blank" className="font-semibold text-white underline">
               Datenschutzerklärung
             </Link>{" "}
             und den{" "}
-            <Link to="/gesundheitshinweis" target="_blank" className="underline">
+            <Link
+              to="/gesundheitshinweis"
+              target="_blank"
+              className="font-semibold text-white underline"
+            >
               Gesundheitshinweis
             </Link>{" "}
             gelesen und willige in die Speicherung und Verarbeitung meiner Gesundheitsdaten ein.
           </span>
         </label>
-        <Button className="w-full" disabled={!agreed || busy} onClick={() => void accept()}>
+      </div>
+      {error && (
+        <p role="alert" className="mt-3 text-[13px] font-semibold text-red-300">
+          {error}
+        </p>
+      )}
+      <div className="mt-auto space-y-2 pt-6">
+        <Button
+          size="lg"
+          className="w-full"
+          disabled={!agreed || busy}
+          onClick={() => void accept()}
+        >
           {busy ? "Bitte warten..." : "Einwilligen und weiter"}
         </Button>
-        {error && (
-          <p role="alert" className="text-sm text-red-400">
-            {error}
-          </p>
-        )}
-        <button onClick={() => void signOut()} className="text-xs text-neutral-500">
+        <Button
+          variant="ghost"
+          className="w-full text-[var(--mute)]"
+          onClick={() => void signOut()}
+        >
           Abmelden
-        </button>
+        </Button>
       </div>
-    </div>
+    </AuthShell>
   );
 }
