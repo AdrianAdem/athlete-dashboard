@@ -581,3 +581,32 @@
     transition-duration: 1ms !important;
   }
 }
+
+/* ---------- Sign-in ---------- */
+/* Warm light from the track behind the glass, so the fields have colour to blur. */
+.auth-glow {
+  position: absolute;
+  inset: 0 -30% auto;
+  height: 95vh;
+  background:
+    radial-gradient(45% 30% at 50% 30%, rgba(255, 74, 51, 0.32), transparent 70%),
+    radial-gradient(40% 22% at 30% 62%, rgba(200, 20, 44, 0.45), transparent 70%),
+    radial-gradient(35% 20% at 75% 78%, rgba(255, 140, 60, 0.3), transparent 70%);
+  pointer-events: none;
+}
+.glass-field {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow:
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  outline: none;
+  transition: box-shadow var(--dur-1) var(--ease-out);
+}
+.glass-field:focus-visible {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
