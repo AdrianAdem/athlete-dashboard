@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useChartColors } from "@/lib/theme";
 import { Trophy, TrendingDown, TrendingUp } from "lucide-react";
 import type { CardioActivity } from "@/types/database";
 import {
@@ -90,6 +91,7 @@ function BarChart({
   accentColor: string;
 }) {
   const max = Math.max(...data.map((d) => d.km), 0.1);
+  const chart = useChartColors();
   const barW = 100 / data.length;
 
   return (
@@ -105,7 +107,7 @@ function BarChart({
               width={barW * 0.7}
               height={Math.max(h, 0.5)}
               rx="1"
-              fill={d.km > 0 ? accentColor : "#333"}
+              fill={d.km > 0 ? accentColor : chart.track}
               opacity={d.km > 0 ? 0.85 : 0.3}
             />
           );
@@ -181,6 +183,7 @@ function PaceTrendChart({ activities }: { activities: CardioActivity[] }) {
 function DayHeatmap({ activities }: { activities: CardioActivity[] }) {
   const days = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
   const counts = Array(7).fill(0);
+  const chart = useChartColors();
   for (const a of activities) {
     counts[getDayOfWeek(new Date(a.start_date))]++;
   }
@@ -196,7 +199,9 @@ function DayHeatmap({ activities }: { activities: CardioActivity[] }) {
               className="w-full aspect-square rounded-md"
               style={{
                 backgroundColor:
-                  counts[i] > 0 ? `rgba(252, 76, 2, ${0.2 + (counts[i] / max) * 0.7})` : "#222",
+                  counts[i] > 0
+                    ? `rgba(252, 76, 2, ${0.2 + (counts[i] / max) * 0.7})`
+                    : chart.track,
               }}
             />
             <span className="text-[9px] text-neutral-600">{day}</span>
@@ -253,7 +258,7 @@ export function TabStats({ activities }: { activities: CardioActivity[] }) {
           <button
             key={p}
             onClick={() => setPeriod(p)}
-            className={`flex-1 rounded-md py-1.5 text-xs font-medium transition-colors ${period === p ? "bg-neutral-700 text-white" : "text-neutral-500"}`}
+            className={`flex-1 rounded-md py-1.5 text-xs font-medium transition-colors ${period === p ? "bg-neutral-700 text-ink" : "text-neutral-500"}`}
           >
             {PERIOD_LABELS[p]}
           </button>

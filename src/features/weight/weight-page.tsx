@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useChartColors } from "@/lib/theme";
 import { PageHeader } from "@/components/glass/page-header";
 import { Num, signed } from "@/components/glass/num";
 import { Trend } from "@/components/glass/instruments";
@@ -53,6 +54,7 @@ function outOfRange(value: string | number, limit: { min: number; max: number })
 }
 
 export function WeightPage() {
+  const chart = useChartColors();
   const [logs, setLogs] = useState<WeightLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -308,7 +310,8 @@ export function WeightPage() {
       <div className="flex gap-2 text-xs">
         <button
           onClick={() => setShowWeight(!showWeight)}
-          className={showWeight ? "text-[#ffe14d] font-semibold" : "text-muted-foreground"}
+          className={showWeight ? "font-semibold" : "text-muted-foreground"}
+          style={showWeight ? { color: chart.marker } : undefined}
         >
           Gewicht
         </button>
@@ -336,22 +339,20 @@ export function WeightPage() {
           ) : (
             <ResponsiveContainer width="100%" height={250}>
               <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 10, fill: "rgba(244,244,246,0.56)" }}
-                  stroke="rgba(255,255,255,0.12)"
+                  tick={{ fontSize: 10, fill: chart.axis }}
+                  stroke={chart.axisLine}
                 />
-                <YAxis
-                  tick={{ fontSize: 10, fill: "rgba(244,244,246,0.56)" }}
-                  stroke="rgba(255,255,255,0.12)"
-                />
+                <YAxis tick={{ fontSize: 10, fill: chart.axis }} stroke={chart.axisLine} />
                 <Tooltip
                   contentStyle={{
-                    background: "rgba(28,27,30,0.92)",
+                    background: chart.tooltip.background,
+                    color: chart.tooltip.color,
                     border: "none",
                     borderRadius: 14,
-                    boxShadow: "inset 0 0 0 0.75px rgba(255,255,255,0.14)",
+                    boxShadow: chart.tooltip.shadow,
                   }}
                 />
                 <Legend />
@@ -359,7 +360,7 @@ export function WeightPage() {
                   <Line
                     type="monotone"
                     dataKey="Gewicht"
-                    stroke="#ffe14d"
+                    stroke={chart.marker}
                     strokeWidth={2}
                     dot={false}
                   />

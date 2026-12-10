@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useChartColors } from "@/lib/theme";
 import { PageHeader } from "@/components/glass/page-header";
 import {
   BarChart,
@@ -100,7 +101,7 @@ function ExerciseDropdown({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Übung suchen..."
-              className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-neutral-500"
+              className="flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-neutral-500"
             />
             {search && (
               <button onClick={() => setSearch("")}>
@@ -128,7 +129,7 @@ function ExerciseDropdown({
                     <p className="text-sm">{ex.name}</p>
                     <p className="text-xs text-neutral-500">{ex.muscle_group}</p>
                   </div>
-                  {selectedId === ex.id && <div className="h-2 w-2 rounded-full bg-white" />}
+                  {selectedId === ex.id && <div className="h-2 w-2 rounded-full bg-cream" />}
                 </button>
               ))
             )}
@@ -171,7 +172,8 @@ function ScoreRing({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#262626"
+            stroke="currentColor"
+            className="text-ink/10"
             strokeWidth={strokeWidth}
           />
           <circle
@@ -199,6 +201,7 @@ function ScoreRing({
 }
 
 export function SportStatsPage() {
+  const chart = useChartColors();
   const [weeklyVolume, setWeeklyVolume] = useState<{ week: string; sets: number }[]>([]);
   const [exercises, setExercises] = useState<TrainingExercise[]>([]);
   const [selectedExercise, setSelectedExercise] = useState<string | null>(null);
@@ -479,7 +482,7 @@ export function SportStatsPage() {
           <button
             onClick={() => setInsightTab("global")}
             className={`rounded-lg px-3 py-1 text-xs font-semibold transition-all ${
-              insightTab === "global" ? "bg-white text-black" : "text-neutral-500"
+              insightTab === "global" ? "bg-cream text-on-cream" : "text-neutral-500"
             }`}
           >
             Global
@@ -487,7 +490,7 @@ export function SportStatsPage() {
           <button
             onClick={() => setInsightTab("exercises")}
             className={`rounded-lg px-3 py-1 text-xs font-semibold transition-all ${
-              insightTab === "exercises" ? "bg-white text-black" : "text-neutral-500"
+              insightTab === "exercises" ? "bg-cream text-on-cream" : "text-neutral-500"
             }`}
           >
             Übungen
@@ -499,28 +502,28 @@ export function SportStatsPage() {
               value={scores.progress}
               maxValue={10}
               label="Progress"
-              color="#ffffff"
+              color={chart.ink}
               icon={<TrendingUp className="h-3 w-3 text-neutral-500" />}
             />
             <ScoreRing
               value={scores.consistency}
               maxValue={10}
               label="Consistency"
-              color="#ffffff"
+              color={chart.ink}
               icon={<Activity className="h-3 w-3 text-neutral-500" />}
             />
             <ScoreRing
               value={scores.intensity}
               maxValue={10}
               label="Intensity"
-              color="#ffffff"
+              color={chart.ink}
               icon={<Zap className="h-3 w-3 text-neutral-500" />}
             />
             <ScoreRing
               value={scores.volume}
               maxValue={10}
               label="Volume"
-              color="#ffffff"
+              color={chart.ink}
               icon={<BarChart3 className="h-3 w-3 text-neutral-500" />}
             />
           </div>
@@ -556,7 +559,7 @@ export function SportStatsPage() {
             key={r}
             onClick={() => setTimeRange(r)}
             className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
-              timeRange === r ? "bg-white text-black" : "text-neutral-500"
+              timeRange === r ? "bg-cream text-on-cream" : "text-neutral-500"
             }`}
           >
             {r}
@@ -577,20 +580,22 @@ export function SportStatsPage() {
             <BarChart data={weeklyVolume}>
               <XAxis
                 dataKey="week"
-                tick={{ fontSize: 9, fill: "#737373" }}
+                tick={{ fontSize: 9, fill: chart.axis }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis hide />
               <Tooltip
                 contentStyle={{
-                  background: "#1a1a1a",
-                  border: "1px solid #333",
-                  borderRadius: 8,
+                  background: chart.tooltip.background,
+                  color: chart.tooltip.color,
+                  border: "none",
+                  borderRadius: 14,
+                  boxShadow: chart.tooltip.shadow,
                   fontSize: 12,
                 }}
               />
-              <Bar dataKey="sets" fill="#ffffff" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="sets" fill={chart.ink} radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         ) : (
@@ -630,7 +635,7 @@ export function SportStatsPage() {
                 <button
                   key={tab}
                   onClick={() => setMetricTab(tab)}
-                  className={`text-xs font-medium ${metricTab === tab ? "text-white" : "text-neutral-600"}`}
+                  className={`text-xs font-medium ${metricTab === tab ? "text-ink" : "text-neutral-600"}`}
                 >
                   {tab}
                 </button>
@@ -642,28 +647,30 @@ export function SportStatsPage() {
         {strengthData.length > 0 ? (
           <ResponsiveContainer width="100%" height={180}>
             <LineChart data={strengthData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
+              <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
               <XAxis
                 dataKey="date"
-                tick={{ fontSize: 9, fill: "#737373" }}
+                tick={{ fontSize: 9, fill: chart.axis }}
                 axisLine={false}
                 tickLine={false}
               />
-              <YAxis tick={{ fontSize: 9, fill: "#737373" }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 9, fill: chart.axis }} axisLine={false} tickLine={false} />
               <Tooltip
                 contentStyle={{
-                  background: "#1a1a1a",
-                  border: "1px solid #333",
-                  borderRadius: 8,
+                  background: chart.tooltip.background,
+                  color: chart.tooltip.color,
+                  border: "none",
+                  borderRadius: 14,
+                  boxShadow: chart.tooltip.shadow,
                   fontSize: 12,
                 }}
               />
               <Line
                 type="monotone"
                 dataKey={metric.key}
-                stroke="#ffffff"
+                stroke={chart.ink}
                 strokeWidth={2}
-                dot={{ fill: "#ffffff", r: 3 }}
+                dot={{ fill: chart.ink, r: 3 }}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -699,7 +706,7 @@ export function SportStatsPage() {
                   <div key={di} className="flex flex-1 items-center justify-center">
                     <div
                       className={`h-3 w-3 rounded-full ${
-                        day.hasTraining ? "bg-white" : isToday ? "bg-red-500" : "bg-neutral-800"
+                        day.hasTraining ? "bg-cream" : isToday ? "bg-red-500" : "bg-neutral-800"
                       }`}
                     />
                   </div>

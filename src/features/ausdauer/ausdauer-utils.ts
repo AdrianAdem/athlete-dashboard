@@ -3,7 +3,13 @@ import type { CardioActivity } from "@/types/database";
 // Both licences require the credit to stay visible on the map.
 export const MAP_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>';
-export const CARTO_DARK_TILES = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+/** CARTO basemap matching the current theme. Read when a map is created;
+ *  maps live on pages other than settings, so they pick up a switch on the
+ *  next visit. */
+export function cartoTiles(): string {
+  const style = document.documentElement.dataset.theme === "light" ? "light_all" : "dark_all";
+  return `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png`;
+}
 
 export function getPolyline(a: CardioActivity): string | undefined {
   return (a.raw_data?.map as { summary_polyline?: string })?.summary_polyline;

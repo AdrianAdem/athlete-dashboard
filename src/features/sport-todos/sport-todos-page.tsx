@@ -448,7 +448,7 @@ export function SportTodosPage() {
       {notice && (
         <p
           role="status"
-          className="fixed inset-x-4 top-[calc(env(safe-area-inset-top,0px)+12px)] z-50 glass-sheet rounded-2xl px-4 py-3 text-center text-sm text-white shadow-lg"
+          className="fixed inset-x-4 top-[calc(env(safe-area-inset-top,0px)+12px)] z-50 glass-sheet rounded-2xl px-4 py-3 text-center text-sm text-ink shadow-lg"
         >
           {notice}
         </p>
@@ -465,7 +465,7 @@ export function SportTodosPage() {
         </div>
         <div className="h-2 rounded-full bg-neutral-800 overflow-hidden">
           <div
-            className="h-full rounded-full bg-white transition-all duration-300"
+            className="h-full rounded-full bg-cream transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -475,13 +475,13 @@ export function SportTodosPage() {
       <div className="flex gap-1 surface p-1">
         <button
           onClick={() => setActiveTab("routinen")}
-          className={`flex-1 rounded-lg py-2 text-sm font-medium transition-all ${activeTab === "routinen" ? "bg-white text-black" : "text-neutral-500"}`}
+          className={`flex-1 rounded-lg py-2 text-sm font-medium transition-all ${activeTab === "routinen" ? "bg-cream text-on-cream" : "text-neutral-500"}`}
         >
           Routinen ({routines.length})
         </button>
         <button
           onClick={() => setActiveTab("todos")}
-          className={`flex-1 rounded-lg py-2 text-sm font-medium transition-all ${activeTab === "todos" ? "bg-white text-black" : "text-neutral-500"}`}
+          className={`flex-1 rounded-lg py-2 text-sm font-medium transition-all ${activeTab === "todos" ? "bg-cream text-on-cream" : "text-neutral-500"}`}
         >
           Todos ({todos.length})
         </button>
@@ -622,7 +622,7 @@ export function SportTodosPage() {
                     onClick={() => setNewRoutineCategory(cat)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                       newRoutineCategory === cat
-                        ? "bg-white text-black"
+                        ? "bg-cream text-on-cream"
                         : "bg-neutral-800 text-neutral-400"
                     }`}
                   >
@@ -643,7 +643,7 @@ export function SportTodosPage() {
                       }
                       className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition-all ${
                         newRoutineWeekdays.includes(i)
-                          ? "bg-white text-black"
+                          ? "bg-cream text-on-cream"
                           : "bg-neutral-800 text-neutral-500"
                       }`}
                     >
@@ -748,7 +748,7 @@ export function SportTodosPage() {
               <button
                 onClick={saveRoutine}
                 disabled={!newRoutineName.trim()}
-                className="w-full rounded-xl bg-white py-2.5 text-sm font-semibold text-black disabled:opacity-30 active:scale-[0.98]"
+                className="w-full rounded-xl bg-cream py-2.5 text-sm font-semibold text-on-cream disabled:opacity-30 active:scale-[0.98]"
               >
                 {editingRoutineId ? "Speichern" : "Routine erstellen"}
               </button>
@@ -776,10 +776,10 @@ export function SportTodosPage() {
               <button
                 onClick={() => toggleTodo(todo)}
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 transition-all ${
-                  todo.completed ? "border-white bg-white" : "border-neutral-600"
+                  todo.completed ? "border-cream bg-cream" : "border-neutral-600"
                 }`}
               >
-                {todo.completed && <Check className="h-3.5 w-3.5 text-black" />}
+                {todo.completed && <Check className="h-3.5 w-3.5 text-on-cream" />}
               </button>
               <div className="flex-1">
                 <p
@@ -815,7 +815,7 @@ export function SportTodosPage() {
                     onClick={() => setNewTodoPriority(p)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
                       newTodoPriority === p
-                        ? "bg-white text-black"
+                        ? "bg-cream text-on-cream"
                         : "bg-neutral-800 text-neutral-400"
                     }`}
                   >
@@ -827,7 +827,7 @@ export function SportTodosPage() {
                 <button
                   onClick={addTodo}
                   disabled={!newTodoTitle.trim()}
-                  className="flex-1 rounded-xl bg-white py-2 text-sm font-semibold text-black disabled:opacity-30"
+                  className="flex-1 rounded-xl bg-cream py-2 text-sm font-semibold text-on-cream disabled:opacity-30"
                 >
                   Erstellen
                 </button>

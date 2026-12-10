@@ -155,7 +155,8 @@ function RingProgress({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#262626"
+          stroke="currentColor"
+          className="text-ink/10"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -307,7 +308,7 @@ function AIFreitext({
             Dein Text wird zur Schätzung an einen KI-Dienst (Anthropic, USA) gesendet. Gib keine
             Namen oder Gesundheitsangaben über andere ein. Die Ergebnisse sind Schätzungen.
           </p>
-          <button onClick={() => void giveConsent()} className="font-semibold text-white underline">
+          <button onClick={() => void giveConsent()} className="font-semibold text-ink underline">
             Verstanden, KI nutzen
           </button>
         </div>
@@ -316,14 +317,14 @@ function AIFreitext({
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder='z.B. "großer Teller Reis mit Hähnchen und Brokkoli"'
-        className="w-full rounded-xl bg-neutral-800 p-3 text-sm text-white placeholder:text-neutral-500 outline-none resize-none"
+        className="w-full rounded-xl bg-neutral-800 p-3 text-sm text-ink placeholder:text-neutral-500 outline-none resize-none"
         rows={3}
       />
       {error && <p className="text-xs text-red-500">{error}</p>}
       <button
         onClick={submit}
         disabled={consented !== true || !text.trim() || loading}
-        className="w-full rounded-xl bg-white py-2.5 text-sm font-semibold text-black disabled:opacity-30 active:scale-[0.98]"
+        className="w-full rounded-xl bg-cream py-2.5 text-sm font-semibold text-on-cream disabled:opacity-30 active:scale-[0.98]"
       >
         {loading ? "Analysiere..." : "Analysieren"}
       </button>
@@ -808,7 +809,7 @@ export function NutritionWaterPage() {
       {notice && (
         <p
           role="status"
-          className="fixed inset-x-4 top-[calc(env(safe-area-inset-top,0px)+12px)] z-50 glass-sheet rounded-2xl px-4 py-3 text-center text-sm text-white shadow-lg"
+          className="fixed inset-x-4 top-[calc(env(safe-area-inset-top,0px)+12px)] z-50 glass-sheet rounded-2xl px-4 py-3 text-center text-sm text-ink shadow-lg"
         >
           {notice}
         </p>
@@ -828,11 +829,11 @@ export function NutritionWaterPage() {
       />
 
       {/* Day stepper */}
-      <div className="flex items-center justify-between rounded-full bg-white/[0.06] p-1 shadow-[inset_0_0_0_0.75px_rgba(255,255,255,0.1)]">
+      <div className="flex items-center justify-between rounded-full bg-ink/[0.06] p-1 shadow-[inset_0_0_0_0.75px_var(--color-border)]">
         <button
           type="button"
           aria-label="Vorheriger Tag"
-          className="grid h-11 w-11 place-items-center rounded-full active:bg-white/10"
+          className="grid h-11 w-11 place-items-center rounded-full active:bg-ink/10"
           onClick={() => setSelectedDate(shiftDate(selectedDate, -1))}
         >
           <ChevronLeft className="h-5 w-5" aria-hidden />
@@ -848,7 +849,7 @@ export function NutritionWaterPage() {
           type="button"
           aria-label="Nächster Tag"
           disabled={isToday}
-          className="grid h-11 w-11 place-items-center rounded-full active:bg-white/10 disabled:opacity-30"
+          className="grid h-11 w-11 place-items-center rounded-full active:bg-ink/10 disabled:opacity-30"
           onClick={() => setSelectedDate(shiftDate(selectedDate, 1))}
         >
           <ChevronRight className="h-5 w-5" aria-hidden />
@@ -919,7 +920,7 @@ export function NutritionWaterPage() {
                 resetForm();
               }}
               className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full! px-4 text-[13px] font-semibold transition-all ${
-                isActive ? "bg-[#f3f0ea] text-[#0c0b0a]" : "surface text-white/70"
+                isActive ? "bg-cream text-on-cream" : "surface text-ink/70"
               }`}
             >
               <meal.icon className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -935,7 +936,7 @@ export function NutritionWaterPage() {
             resetForm();
           }}
           className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full! px-4 text-[13px] font-semibold transition-all ${
-            activeTab === "water" ? "bg-[var(--plate-blue)] text-white" : "surface text-white/70"
+            activeTab === "water" ? "bg-[var(--plate-blue)] text-white" : "surface text-ink/70"
           }`}
         >
           <Droplets className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -1238,7 +1239,7 @@ export function NutritionWaterPage() {
                           }}
                           className={`rounded-lg px-3 py-2 text-xs font-medium ${
                             quantityUnit === u
-                              ? "bg-white text-black"
+                              ? "bg-cream text-on-cream"
                               : "bg-neutral-800 text-neutral-400"
                           }`}
                         >
@@ -1316,7 +1317,7 @@ export function NutritionWaterPage() {
                     <button
                       onClick={addEntry}
                       disabled={!foodName.trim() || saving || grams <= 0}
-                      className="flex-1 rounded-xl bg-white py-2.5 text-sm font-semibold text-black disabled:opacity-30 active:scale-[0.98]"
+                      className="flex-1 rounded-xl bg-cream py-2.5 text-sm font-semibold text-on-cream disabled:opacity-30 active:scale-[0.98]"
                     >
                       {saving ? "Speichert..." : "Hinzufügen"}
                     </button>

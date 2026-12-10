@@ -9,13 +9,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-[#f3f0ea] text-[#0c0b0a] hover:bg-white",
+        default: "bg-cream text-on-cream hover:brightness-105",
         destructive: "bg-[var(--plate-red)] text-white hover:brightness-110",
         outline:
-          "bg-white/[0.06] text-white shadow-[inset_0_0_0_0.75px_rgba(255,255,255,0.22),inset_0_1px_0_rgba(255,255,255,0.16)] hover:bg-white/10",
-        secondary: "bg-white/10 text-white hover:bg-white/15",
-        ghost: "text-white hover:bg-white/10",
-        link: "text-white underline-offset-4 hover:underline",
+          "bg-ink/[0.06] text-ink shadow-[inset_0_0_0_0.75px_var(--color-input)] hover:bg-ink/10",
+        secondary: "bg-ink/10 text-ink hover:bg-ink/15",
+        ghost: "text-ink hover:bg-ink/10",
+        link: "text-ink underline-offset-4 hover:underline",
       },
       size: {
         default: "h-12 px-5",

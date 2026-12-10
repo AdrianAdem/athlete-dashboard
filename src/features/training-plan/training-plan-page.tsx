@@ -434,7 +434,7 @@ export function TrainingPlanPage() {
           <button
             onClick={createPlan}
             disabled={!planName.trim() || !planExercises.some((e) => e.name.trim())}
-            className="w-full rounded-xl bg-white py-3 text-sm font-semibold text-black disabled:opacity-30 active:scale-[0.98]"
+            className="w-full rounded-xl bg-cream py-3 text-sm font-semibold text-on-cream disabled:opacity-30 active:scale-[0.98]"
           >
             Plan erstellen & aktivieren
           </button>
@@ -449,7 +449,9 @@ export function TrainingPlanPage() {
               key={p.id}
               onClick={() => switchPlan(p)}
               className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium transition-all ${
-                activePlan?.id === p.id ? "bg-white text-black" : "bg-neutral-800 text-neutral-400"
+                activePlan?.id === p.id
+                  ? "bg-cream text-on-cream"
+                  : "bg-neutral-800 text-neutral-400"
               }`}
             >
               {p.name}
@@ -592,7 +594,7 @@ export function TrainingPlanPage() {
               <button
                 onClick={addExercise}
                 disabled={!newEx.name.trim()}
-                className="w-full rounded-xl bg-white py-2.5 text-sm font-semibold text-black disabled:opacity-30 active:scale-[0.98]"
+                className="w-full rounded-xl bg-cream py-2.5 text-sm font-semibold text-on-cream disabled:opacity-30 active:scale-[0.98]"
               >
                 Hinzufügen
               </button>

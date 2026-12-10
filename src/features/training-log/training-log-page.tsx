@@ -185,7 +185,7 @@ export function TrainingLogPage() {
   if (workout.workoutActive) {
     const currentEx = workout.exercises[workout.currentExIdx];
     return (
-      <div className="flex h-[100dvh] flex-col bg-black overflow-hidden">
+      <div className="flex h-[100dvh] flex-col bg-background overflow-hidden">
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between px-4 py-3">
           <button
@@ -263,7 +263,7 @@ export function TrainingLogPage() {
               </p>
               <div className="mt-3 h-1 w-48 rounded-full bg-neutral-800 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-white transition-all duration-300"
+                  className="h-full rounded-full bg-cream transition-all duration-300"
                   style={{
                     width: `${totalSetsCount > 0 ? (completedSetsCount / totalSetsCount) * 100 : 0}%`,
                   }}
@@ -344,11 +344,11 @@ export function TrainingLogPage() {
                       aria-label={`Satz ${setIdx + 1} ${set.completed ? "offen" : "erledigt"}`}
                       className={`flex h-8 w-8 items-center justify-center rounded-md border-2 transition-all ${
                         set.completed
-                          ? "border-white bg-white"
+                          ? "border-cream bg-cream"
                           : "border-neutral-600 bg-transparent"
                       }`}
                     >
-                      {set.completed && <Check className="h-4 w-4 text-black" />}
+                      {set.completed && <Check className="h-4 w-4 text-on-cream" />}
                     </button>
                   </div>
                 </div>
@@ -379,7 +379,7 @@ export function TrainingLogPage() {
               {workout.currentExIdx < workout.exercises.length - 1 && (
                 <button
                   onClick={workout.goToNextExercise}
-                  className="ml-auto rounded-lg bg-white px-4 py-2 text-xs font-semibold text-black active:scale-[0.97]"
+                  className="ml-auto rounded-lg bg-cream px-4 py-2 text-xs font-semibold text-on-cream active:scale-[0.97]"
                 >
                   Nächste Übung →
                 </button>
@@ -407,7 +407,7 @@ export function TrainingLogPage() {
               <button
                 key={d}
                 className={`rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-                  selectedDay === d ? "bg-white text-black" : "bg-neutral-800 text-neutral-400"
+                  selectedDay === d ? "bg-cream text-on-cream" : "bg-neutral-800 text-neutral-400"
                 }`}
                 onClick={() => setSelectedDay(d)}
               >
@@ -418,7 +418,7 @@ export function TrainingLogPage() {
           <button
             onClick={handleStartWorkout}
             disabled={!selectedDay}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3 text-sm font-semibold text-black transition-all disabled:opacity-30 active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-cream py-3 text-sm font-semibold text-on-cream transition-all disabled:opacity-30 active:scale-[0.98]"
           >
             <Play className="h-4 w-4" /> Workout starten
           </button>

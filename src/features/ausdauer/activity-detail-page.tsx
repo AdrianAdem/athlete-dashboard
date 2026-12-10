@@ -26,7 +26,7 @@ import {
   formatDuration,
   formatPace,
   formatDistance,
-  CARTO_DARK_TILES,
+  cartoTiles,
   MAP_ATTRIBUTION,
 } from "./ausdauer-utils";
 
@@ -198,7 +198,7 @@ export function ActivityDetailPage() {
       scrollWheelZoom: false,
     });
 
-    L.tileLayer(CARTO_DARK_TILES, { maxZoom: 19, attribution: MAP_ATTRIBUTION }).addTo(map);
+    L.tileLayer(cartoTiles(), { maxZoom: 19, attribution: MAP_ATTRIBUTION }).addTo(map);
 
     const line = L.polyline(coords, {
       color: "oklch(0.75 0.18 30)",
@@ -306,7 +306,12 @@ export function ActivityDetailPage() {
       />
 
       {/* Map */}
-      {hasMap && <div ref={mapRef} className="h-56 overflow-hidden rounded-[22px] bg-[#141312]" />}
+      {hasMap && (
+        <div
+          ref={mapRef}
+          className="h-56 overflow-hidden rounded-[22px] bg-[#141312] in-data-[theme=light]:bg-[#e6e3de]"
+        />
+      )}
 
       {/* Key stats grid */}
       <div className="grid grid-cols-3 gap-2">

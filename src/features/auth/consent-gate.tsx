@@ -85,12 +85,12 @@ export function ConsentGate({ children }: { children: ReactNode }) {
         </h1>
       </div>
       <div className="panel space-y-4">
-        <p className="text-[15px] leading-relaxed text-white/85">
+        <p className="text-[15px] leading-relaxed text-ink/85">
           Die App speichert Gesundheitsdaten (Training, Ernährung, Körperwerte, Aktivitäten) in
           deinem Konto. Dafür brauche ich deine ausdrückliche Einwilligung. Du kannst sie jederzeit
           widerrufen, indem du dein Konto in den Einstellungen löschst.
         </p>
-        <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-white/75">
+        <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-ink/75">
           <input
             type="checkbox"
             checked={agreed}
@@ -99,14 +99,14 @@ export function ConsentGate({ children }: { children: ReactNode }) {
           />
           <span>
             Ich habe die{" "}
-            <Link to="/datenschutz" target="_blank" className="font-semibold text-white underline">
+            <Link to="/datenschutz" target="_blank" className="font-semibold text-ink underline">
               Datenschutzerklärung
             </Link>{" "}
             und den{" "}
             <Link
               to="/gesundheitshinweis"
               target="_blank"
-              className="font-semibold text-white underline"
+              className="font-semibold text-ink underline"
             >
               Gesundheitshinweis
             </Link>{" "}

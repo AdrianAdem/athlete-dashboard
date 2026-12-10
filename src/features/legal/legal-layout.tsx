@@ -7,7 +7,7 @@ export function LegalLayout({ title, children }: { title: string; children: Reac
   return (
     <main className="mx-auto min-h-screen max-w-2xl px-4 pt-[env(safe-area-inset-top)] pb-16">
       <PageHeader className="-mx-4" back="/" kicker={`Stand: ${LEGAL.updated}`} title={title} />
-      <div className="panel space-y-6 text-[15px] leading-relaxed text-white/80">{children}</div>
+      <div className="panel space-y-6 text-[15px] leading-relaxed text-ink/80">{children}</div>
       <nav className="mt-6 flex flex-wrap gap-x-5 px-1 text-[13px] leading-[44px] font-semibold text-[var(--mute)]">
         <Link to="/datenschutz">Datenschutz</Link>
         <Link to="/impressum">Impressum</Link>
@@ -20,7 +20,7 @@ export function LegalLayout({ title, children }: { title: string; children: Reac
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
-      <h2 className="text-[17px] font-bold text-white">{title}</h2>
+      <h2 className="text-[17px] font-bold text-ink">{title}</h2>
       {children}
     </section>
   );

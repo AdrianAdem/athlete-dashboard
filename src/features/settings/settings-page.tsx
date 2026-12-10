@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { setThemePref, useThemePref, type ThemePref } from "@/lib/theme";
 import { PageHeader } from "@/components/glass/page-header";
 import { Save, Download, Check, AlertCircle, Link2, Unlink, RefreshCw } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
@@ -34,7 +35,14 @@ const STRAVA_ERROR_MESSAGES: Record<string, string> = {
   save_failed: "Verbindung konnte nicht gespeichert werden",
 };
 
+const THEME_OPTIONS: { value: ThemePref; label: string }[] = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Hell" },
+  { value: "dark", label: "Dunkel" },
+];
+
 export function SettingsPage() {
+  const themePref = useThemePref();
   const [searchParams, setSearchParams] = useSearchParams();
   const finalizedState = useRef<string | null>(null);
   const [status, setStatus] = useState<SaveStatus>("idle");
@@ -404,7 +412,7 @@ export function SettingsPage() {
             ? "bg-[var(--plate-green)] text-white"
             : status === "error"
               ? "bg-[var(--plate-red)] text-white"
-              : "bg-[#f3f0ea] text-[#0c0b0a] disabled:opacity-50"
+              : "bg-cream text-on-cream disabled:opacity-50"
         }`}
       >
         {status === "saving" && <Save className="h-4 w-4 animate-pulse" />}
@@ -464,22 +472,19 @@ export function SettingsPage() {
                   onClick={handleSyncStrava}
                   disabled={stravaSyncing}
                   aria-label="Strava synchronisieren"
-                  className="grid h-11 w-11 place-items-center rounded-full bg-white/10 active:scale-[0.95]"
+                  className="grid h-11 w-11 place-items-center rounded-full bg-ink/10 active:scale-[0.95]"
                 >
                   <RefreshCw
-                    className={cn(
-                      "h-[18px] w-[18px] text-white/85",
-                      stravaSyncing && "animate-spin",
-                    )}
+                    className={cn("h-[18px] w-[18px] text-ink/85", stravaSyncing && "animate-spin")}
                   />
                 </button>
                 <button
                   onClick={handleDisconnectStrava}
                   disabled={stravaLoading}
                   aria-label="Strava trennen"
-                  className="grid h-11 w-11 place-items-center rounded-full bg-white/10 active:scale-[0.95]"
+                  className="grid h-11 w-11 place-items-center rounded-full bg-ink/10 active:scale-[0.95]"
                 >
-                  <Unlink className="h-[18px] w-[18px] text-white/85" />
+                  <Unlink className="h-[18px] w-[18px] text-ink/85" />
                 </button>
               </div>
             ) : (
@@ -493,7 +498,7 @@ export function SettingsPage() {
             )}
           </div>
 
-          <div className="h-px bg-white/[0.08]" aria-hidden="true" />
+          <div className="h-px bg-ink/[0.08]" aria-hidden="true" />
 
           {/* Garmin — synced by the local script (Garmin blocks datacenter IPs) */}
           <div className="flex min-h-[56px] items-center gap-3">
@@ -526,11 +531,38 @@ export function SettingsPage() {
         </div>
       </section>
 
+      <section>
+        <p className="px-1 pb-2 text-[13px] font-semibold tracking-[0.06em] text-[var(--mute)] uppercase">
+          Darstellung
+        </p>
+        <div
+          role="radiogroup"
+          aria-label="Darstellung"
+          className="flex gap-1 rounded-full bg-ink/[0.06] p-1 shadow-[inset_0_0_0_0.75px_var(--color-border)]"
+        >
+          {THEME_OPTIONS.map((o) => (
+            <button
+              key={o.value}
+              type="button"
+              role="radio"
+              aria-checked={themePref === o.value}
+              onClick={() => setThemePref(o.value)}
+              className={cn(
+                "h-11 flex-1 rounded-full text-[14px] font-semibold transition-colors",
+                themePref === o.value ? "bg-cream text-on-cream" : "text-ink/65",
+              )}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
       {/* Export */}
       <button
         onClick={exportData}
         disabled={exporting}
-        className="panel flex h-[56px] w-full items-center justify-center gap-2 !py-0 text-[15px] font-semibold text-white transition-all active:scale-[0.98] disabled:opacity-50"
+        className="panel flex h-[56px] w-full items-center justify-center gap-2 !py-0 text-[15px] font-semibold text-ink transition-all active:scale-[0.98] disabled:opacity-50"
       >
         <Download className="h-4 w-4" /> {exporting ? "Exportiert..." : "Daten exportieren"}
       </button>
@@ -554,7 +586,7 @@ export function SettingsPage() {
           {!IS_DEMO && (
             <button
               onClick={() => void signOut()}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white/10 text-[15px] font-semibold text-white transition-all active:scale-[0.98]"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink/10 text-[15px] font-semibold text-ink transition-all active:scale-[0.98]"
             >
               Abmelden
             </button>
@@ -595,7 +627,7 @@ export function SettingsPage() {
                     setDeleteWord("");
                     setDeleteError(null);
                   }}
-                  className="h-11 flex-1 rounded-full bg-white/10 text-[14px] font-semibold"
+                  className="h-11 flex-1 rounded-full bg-ink/10 text-[14px] font-semibold"
                 >
                   Abbrechen
                 </button>

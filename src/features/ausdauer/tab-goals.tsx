@@ -32,7 +32,8 @@ function ProgressRing({
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="#222"
+        stroke="currentColor"
+        className="text-ink/10"
         strokeWidth={stroke}
       />
       <circle

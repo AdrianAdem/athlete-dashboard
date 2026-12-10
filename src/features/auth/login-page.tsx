@@ -26,7 +26,7 @@ const HEADLINES: Record<Mode, [string, string]> = {
 };
 
 const field =
-  "glass-field h-[52px] w-full px-[18px] text-[16px] text-white placeholder:text-[var(--mute)]";
+  "glass-field h-[52px] w-full px-[18px] text-[16px] text-ink placeholder:text-[var(--mute)]";
 const solid =
   "flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full text-[16px] font-semibold transition-[scale] active:scale-[0.98] disabled:opacity-60";
 
@@ -122,15 +122,15 @@ export function LoginPage() {
             <br />
             prüfen
           </h1>
-          <p className="mt-4 text-[16px] leading-snug text-white/80">
-            Wir haben einen Link an <span className="font-semibold text-white">{sentTo}</span>{" "}
+          <p className="mt-4 text-[16px] leading-snug text-ink/80">
+            Wir haben einen Link an <span className="font-semibold text-ink">{sentTo}</span>{" "}
             geschickt. Öffne ihn{isNative ? " auf diesem Gerät" : ""}, dann bist du angemeldet.
           </p>
         </div>
         <div className="mt-auto pt-5">
           <button
             type="button"
-            className={`${solid} bg-[#f3f0ea] text-[#0c0b0a]`}
+            className={`${solid} bg-cream text-on-cream`}
             onClick={() => go("signin")}
           >
             Zur Anmeldung
@@ -192,7 +192,7 @@ export function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
         )}
-        <button type="submit" className={`${solid} bg-[#f3f0ea] text-[#0c0b0a]`} disabled={busy}>
+        <button type="submit" className={`${solid} bg-cream text-on-cream`} disabled={busy}>
           {busy ? "Bitte warten..." : TITLES[mode]}
         </button>
       </form>
@@ -211,15 +211,15 @@ export function LoginPage() {
       {mode !== "reset" && (
         <>
           <div className="my-4 flex items-center gap-3 text-[13px] text-[var(--mute)]">
-            <span className="h-px flex-1 bg-white/15" />
+            <span className="h-px flex-1 bg-ink/15" />
             oder
-            <span className="h-px flex-1 bg-white/15" />
+            <span className="h-px flex-1 bg-ink/15" />
           </div>
           <div className="space-y-3">
             {/* Apple HIG: on dark backgrounds the white style, black logo. */}
             <button
               type="button"
-              className={`${solid} bg-white font-[system-ui] text-black`}
+              className={`${solid} bg-cream font-[system-ui] text-on-cream`}
               disabled={busy}
               onClick={() => void oauth("apple")}
             >
@@ -257,10 +257,7 @@ export function LoginPage() {
           {mode === "signup" && (
             <p className="text-[var(--mute)]">
               Schon ein Konto?{" "}
-              <button
-                className="min-h-11 px-1 font-semibold text-white"
-                onClick={() => go("signin")}
-              >
+              <button className="min-h-11 px-1 font-semibold text-ink" onClick={() => go("signin")}>
                 Anmelden
               </button>
             </p>
@@ -307,7 +304,7 @@ export function NewPasswordPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <button type="submit" className={`${solid} bg-[#f3f0ea] text-[#0c0b0a]`} disabled={busy}>
+        <button type="submit" className={`${solid} bg-cream text-on-cream`} disabled={busy}>
           Speichern
         </button>
         {error && (

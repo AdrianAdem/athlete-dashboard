@@ -667,14 +667,14 @@
   width: 6px;
   height: 11px;
   margin-top: -2px;
-  border: solid #0c0b0a;
+  border: solid var(--color-on-cream);
   border-width: 0 2.5px 2.5px 0;
   rotate: 45deg;
   scale: 0;
   transition: scale var(--dur-1) var(--ease-out);
 }
 .glass-check:checked {
-  background: #f3f0ea;
+  background: var(--color-cream);
   box-shadow: none;
 }
 .glass-check:checked::after {
@@ -683,4 +683,89 @@
 .glass-check:focus-visible {
   outline: 2px solid var(--tb-active);
   outline-offset: 2px;
+}
+
+/* ---------- Light theme ----------
+   Same glass, inverted: milky white bodies with a dark hairline instead of
+   white tints on black. Plate widgets (.w-*) keep their colours and white
+   type; only their drop shadow softens. */
+:root[data-theme="light"] {
+  --tb-glass: rgba(255, 255, 255, 0.55);
+  --tb-ink: rgba(20, 19, 18, 0.9);
+  --tb-active: #0a66d6;
+  --mute: rgba(20, 19, 18, 0.58);
+}
+[data-theme="light"] .tb-pill {
+  box-shadow:
+    0 10px 30px rgba(20, 19, 18, 0.14),
+    0 1px 3px rgba(20, 19, 18, 0.1);
+}
+[data-theme="light"] .tb-pill::after,
+[data-theme="light"] .glass-btn::after {
+  box-shadow:
+    inset 0 0 0 0.75px rgba(20, 19, 18, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+[data-theme="light"] .glass-btn {
+  box-shadow: 0 6px 18px rgba(20, 19, 18, 0.1);
+}
+[data-theme="light"] .tb-lens,
+[data-theme="light"] .tb-pill.pressed .tb-lens {
+  background: rgba(20, 19, 18, 0.07);
+}
+[data-theme="light"] .tb-edge {
+  background: linear-gradient(to top, rgba(244, 242, 238, 0.7), transparent);
+}
+[data-theme="light"] .lg-touch > .lg-light {
+  background: radial-gradient(
+    120px circle at var(--lx) var(--ly),
+    rgba(255, 255, 255, 0.7),
+    transparent 60%
+  );
+}
+[data-theme="light"] .w {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 10px 24px -14px rgba(20, 19, 18, 0.4);
+}
+[data-theme="light"] .editing .w-slot.dragging {
+  filter: drop-shadow(0 16px 24px rgba(20, 19, 18, 0.25));
+}
+[data-theme="light"] .glass-field {
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 0 0 0.75px rgba(20, 19, 18, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+[data-theme="light"] .glass-field:focus-visible {
+  box-shadow: inset 0 0 0 1.5px rgba(20, 19, 18, 0.7);
+}
+[data-theme="light"] .panel {
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 0 0 0.75px rgba(20, 19, 18, 0.08),
+    0 1px 2px rgba(20, 19, 18, 0.04);
+}
+[data-theme="light"] .glass-sheet {
+  background: rgba(250, 249, 246, 0.86);
+  box-shadow:
+    inset 0 0 0 0.75px rgba(20, 19, 18, 0.1),
+    0 -10px 40px rgba(20, 19, 18, 0.16);
+}
+[data-theme="light"] .glass-check {
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 0 0 1px rgba(20, 19, 18, 0.35);
+}
+[data-theme="light"] .auth-glow {
+  background:
+    radial-gradient(45% 30% at 50% 30%, rgba(255, 74, 51, 0.22), transparent 70%),
+    radial-gradient(40% 22% at 30% 62%, rgba(200, 20, 44, 0.16), transparent 70%),
+    radial-gradient(35% 20% at 75% 78%, rgba(255, 140, 60, 0.2), transparent 70%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="light"] .glass-sheet,
+  [data-theme="light"] .glass-field {
+    background: #ffffff;
+  }
 }

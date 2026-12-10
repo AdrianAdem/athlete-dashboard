@@ -201,7 +201,7 @@ export function DashboardPage() {
                   type="button"
                   onClick={() => setAdding(true)}
                   disabled={hidden.length === 0}
-                  className="col-span-2 flex h-[72px] items-center justify-center gap-2 rounded-[30px] border-[1.5px] border-dashed border-white/30 text-[15px] font-semibold text-[var(--mute)] disabled:opacity-40"
+                  className="col-span-2 flex h-[72px] items-center justify-center gap-2 rounded-[30px] border-[1.5px] border-dashed border-ink/30 text-[15px] font-semibold text-[var(--mute)] disabled:opacity-40"
                 >
                   <Plus className="h-[18px] w-[18px]" aria-hidden />
                   {hidden.length === 0 ? "Alle Widgets sind da" : "Widget hinzufügen"}
@@ -211,7 +211,7 @@ export function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setEditing(true)}
-                  className="col-span-2 rounded-[30px] border-[1.5px] border-dashed border-white/30 px-6 py-12 text-center text-[15px] font-semibold text-[var(--mute)]"
+                  className="col-span-2 rounded-[30px] border-[1.5px] border-dashed border-ink/30 px-6 py-12 text-center text-[15px] font-semibold text-[var(--mute)]"
                 >
                   Keine Widgets. Tippe auf Anpassen, um welche hinzuzufügen.
                 </button>
@@ -222,7 +222,7 @@ export function DashboardPage() {
       )}
 
       <Dialog open={adding} onOpenChange={setAdding}>
-        <DialogContent className="max-w-[calc(100%-32px)] rounded-[30px] border-white/10 bg-neutral-900">
+        <DialogContent className="max-w-[calc(100%-32px)] rounded-[30px] border-ink/10 bg-neutral-900">
           <DialogTitle>Widget hinzufügen</DialogTitle>
           <DialogDescription className="text-[13px] text-[var(--mute)]">
             Erscheint unten auf der Startseite. Danach kannst du es verschieben.

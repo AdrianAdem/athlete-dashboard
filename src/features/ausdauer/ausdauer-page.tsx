@@ -38,7 +38,7 @@ import {
   groupByWeek,
   computeBadges,
   getPolyline,
-  CARTO_DARK_TILES,
+  cartoTiles,
   MAP_ATTRIBUTION,
 } from "./ausdauer-utils";
 import { TabStats } from "./tab-stats";
@@ -169,7 +169,7 @@ function LazyRouteMap({
             keyboard: false,
           });
 
-          L.tileLayer(CARTO_DARK_TILES, { maxZoom: 19, attribution: MAP_ATTRIBUTION }).addTo(map);
+          L.tileLayer(cartoTiles(), { maxZoom: 19, attribution: MAP_ATTRIBUTION }).addTo(map);
 
           // Gradient segments
           const segCount = Math.min(coords.length - 1, 20);
@@ -238,7 +238,7 @@ function LazyRouteMap({
       <div
         ref={containerRef}
         onClick={onClick}
-        className="absolute inset-0 cursor-pointer bg-[#141312]"
+        className="absolute inset-0 cursor-pointer bg-[#141312] in-data-[theme=light]:bg-[#e6e3de]"
       />
     </div>
   );
@@ -316,7 +316,7 @@ function ActivityCard({
         onClick={onClick}
       >
         {activity.distance_m != null && activity.distance_m > 0 && (
-          <span className="flex items-center gap-1 rounded-full bg-neutral-800/70 px-2.5 py-1 text-[11px] font-bold text-white whitespace-nowrap shrink-0">
+          <span className="flex items-center gap-1 rounded-full bg-neutral-800/70 px-2.5 py-1 text-[11px] font-bold text-ink whitespace-nowrap shrink-0">
             <MapPin className="h-3 w-3 text-blue-400" />
             {formatDistance(activity.distance_m)}
           </span>
@@ -631,14 +631,14 @@ export function AusdauerPage() {
 
       {/* Sub-tab navigation */}
       {activities.length > 0 && (
-        <div className="flex gap-1 rounded-full bg-white/[0.06] p-1 shadow-[inset_0_0_0_0.75px_rgba(255,255,255,0.1)]">
+        <div className="flex gap-1 rounded-full bg-ink/[0.06] p-1 shadow-[inset_0_0_0_0.75px_var(--color-border)]">
           {SUB_TABS.map((tab) => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
               className={cn(
                 "h-11 flex-1 rounded-full text-[13px] font-semibold transition-colors",
-                activeTab === tab.key ? "bg-[#f3f0ea] text-[#0c0b0a]" : "text-white/60",
+                activeTab === tab.key ? "bg-cream text-on-cream" : "text-ink/60",
               )}
             >
               {tab.label}

@@ -32,7 +32,7 @@ const DialogContent = React.forwardRef<
       ref={ref}
       className={cn(
         // Bottom sheet on phones, centred card from sm up; glass like the tab bar.
-        "glass-sheet fixed inset-x-0 bottom-0 z-50 grid max-h-[88dvh] w-full gap-4 overflow-y-auto rounded-t-[30px] p-6 pb-[max(env(safe-area-inset-bottom),24px)] text-white duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[30px] sm:pb-6",
+        "glass-sheet fixed inset-x-0 bottom-0 z-50 grid max-h-[88dvh] w-full gap-4 overflow-y-auto rounded-t-[30px] p-6 pb-[max(env(safe-area-inset-bottom),24px)] text-ink duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[30px] sm:pb-6",
         className,
       )}
       {...props}
@@ -40,7 +40,7 @@ const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="Schließen"
-        className="absolute top-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-[var(--tb-active)]"
+        className="absolute top-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-ink/10 transition-colors hover:bg-ink/15 focus-visible:outline-2 focus-visible:outline-[var(--tb-active)]"
       >
         <X className="h-4 w-4" />
       </DialogPrimitive.Close>

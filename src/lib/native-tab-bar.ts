@@ -8,6 +8,7 @@ interface NativeTabBarPlugin {
   isAvailable(): Promise<{ available: boolean }>;
   setSelected(options: { index: number }): Promise<void>;
   setHidden(options: { hidden: boolean }): Promise<void>;
+  setAppearance(options: { style: "system" | "light" | "dark" }): Promise<void>;
   addListener(
     event: "tabSelected",
     listener: (data: { index: number }) => void,
