@@ -192,7 +192,7 @@ export function TrainingLogPage() {
       // One page that scrolls as a whole (no scroll box inside a box), and its
       // own background down to the bottom edge.
       <div
-        className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-neutral-900"
+        className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-background"
         aria-busy={workout.cancelPending || undefined}
         // iOS does not always scroll a focused field inside a fixed scroller
         // above the keyboard.
@@ -247,7 +247,7 @@ export function TrainingLogPage() {
         )}
 
         {/* Rest timer, or overall progress when not resting */}
-        <section className="flex shrink-0 flex-col items-center bg-background px-4 pt-6 pb-10">
+        <section className="flex shrink-0 flex-col items-center px-4 pt-6 pb-8">
           {resting ? (
             <>
               <p className="text-[72px] leading-none font-bold tracking-tight tabular-nums">
@@ -297,7 +297,7 @@ export function TrainingLogPage() {
         </section>
 
         {currentEx && (
-          <section className="-mt-6 flex-1 rounded-t-[28px] bg-neutral-900 px-5 pt-6">
+          <section className="flex-1 border-t border-ink/10 px-5 pt-6">
             <h2 className="text-[24px] leading-tight font-bold">{currentEx.name}</h2>
             <p className="mt-1 text-[15px] text-[var(--mute)]">{currentEx.muscle_group}</p>
             {currentEx.previous_log && currentEx.previous_log.length > 0 && (
@@ -411,7 +411,7 @@ export function TrainingLogPage() {
         {/* Previous / next side by side at the thumb */}
         <nav
           aria-label="Übungen"
-          className="sticky bottom-0 mt-auto flex shrink-0 gap-3 bg-neutral-900 px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]"
+          className="sticky bottom-0 mt-auto flex shrink-0 gap-3 bg-background px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]"
         >
           <button
             type="button"
