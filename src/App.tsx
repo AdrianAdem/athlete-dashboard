@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Layout } from "@/components/layout";
 import { WorkoutProvider } from "@/lib/workout-context";
@@ -85,7 +85,26 @@ function Loading() {
   );
 }
 
+// Load the main tabs' code in the background once the app is up, so the
+// first tap on a tab does not wait for its chunk (and show "Laden...").
+function usePrefetchTabs() {
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      import("@/features/sport/sport-page").catch(() => {});
+      import("@/features/nutrition/nutrition-water-page").catch(() => {});
+      import("@/features/ausdauer/ausdauer-page").catch(() => {});
+      import("@/features/settings/profile-page").catch(() => {});
+      import("@/features/sport-todos/sport-todos-page").catch(() => {});
+      import("@/features/training-log/training-log-page").catch(() => {});
+      import("@/features/sport-stats/sport-stats-page").catch(() => {});
+      import("@/features/weight/weight-page").catch(() => {});
+    }, 1500);
+    return () => window.clearTimeout(t);
+  }, []);
+}
+
 function GatedApp() {
+  usePrefetchTabs();
   return (
     <AuthGate>
       <ConsentGate>

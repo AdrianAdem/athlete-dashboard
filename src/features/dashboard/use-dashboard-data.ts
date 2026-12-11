@@ -68,6 +68,11 @@ export function useDashboardData() {
     const errors = new Set<DataSource>();
 
     let garminFailed = false;
+    // Started alongside the other queries, not after them: it needs nothing
+    // from them, and waiting cost a full extra round trip.
+    const routinesPromise = loadRoutines(today);
+    // Handled where it is awaited; avoid an unhandled-rejection warning meanwhile.
+    routinesPromise.catch(() => {});
     const [
       todosRes,
       sportTodosRes,
@@ -147,7 +152,7 @@ export function useDashboardData() {
 
     let routines = EMPTY.routines;
     try {
-      routines = await loadRoutines(today);
+      routines = await routinesPromise;
     } catch (err) {
       console.error(err);
       errors.add("routines");
