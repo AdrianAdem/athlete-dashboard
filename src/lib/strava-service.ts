@@ -1,3 +1,4 @@
+import type { CardioActivity } from "@/types/database";
 // Strava API service — all calls go through Edge Functions
 import { supabase, functionHeaders } from "./supabase";
 import { uid } from "./auth";
@@ -74,15 +75,25 @@ export async function syncStravaActivities(): Promise<{ imported: number; skippe
   return stravaFetch("strava-sync/activities", postJson({}));
 }
 
+// The list only needs the route line from raw_data; the full Strava payload
+// per row made the Ausdauer page download megabytes. The detail page loads
+// the whole row itself.
+const LIST_COLUMNS =
+  "id, user_id, source, external_id, activity_type, name, start_date, elapsed_time_sec, moving_time_sec, distance_m, elevation_gain_m, avg_heartrate, max_heartrate, avg_speed_ms, avg_pace_sec_per_km, calories, created_at, map:raw_data->map";
+
 export async function getCardioActivities(limit = 50) {
   const { data, error } = await supabase
     .from("cardio_activities")
-    .select("*")
+    .select(LIST_COLUMNS)
     .eq("user_id", uid())
     .order("start_date", { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);
-  return data ?? [];
+  // Rebuild the raw_data shape the list code reads (raw_data.map.summary_polyline).
+  // The demo client returns whole rows, which already have raw_data.
+  return ((data ?? []) as unknown as (CardioActivity & { map?: unknown })[]).map(
+    ({ map, ...row }) => ({ ...row, raw_data: row.raw_data ?? (map ? { map } : null) }),
+  ) as CardioActivity[];
 }
 
 /** Calories burned in all synced activities (runs, rides, strength sessions

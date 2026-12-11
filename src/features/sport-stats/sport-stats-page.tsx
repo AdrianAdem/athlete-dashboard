@@ -286,13 +286,25 @@ export function SportStatsPage() {
     since.setDate(since.getDate() - daysBack);
     const sinceStr = toLocalDateString(since);
 
-    // Fetch all logs for time range
-    const { data: logs } = await supabase
+    // The three loads below need nothing from each other: start them together
+    // instead of one after another (each was a full round trip).
+    const logsPromise = supabase
       .from("training_logs")
       .select("*, training_exercises(name, muscle_group)")
       .eq("user_id", uid())
       .gte("date", sinceStr)
       .order("date");
+    const plansPromise = (async () => {
+      const { data: plans } = await supabase
+        .from("training_plans")
+        .select("id, is_active")
+        .eq("user_id", uid());
+      const planIds = (plans ?? []).map((p) => p.id as string);
+      const { data: exs } = planIds.length
+        ? await supabase.from("training_exercises").select("*").in("plan_id", planIds)
+        : { data: [] as TrainingExercise[] };
+      return { plans, exs };
+    })();
 
     // Streak loop below walks 52 weeks back, so fetch a full year of days.
     const calSince = new Date();
@@ -348,6 +360,7 @@ export function SportStatsPage() {
       setWeekStreak(streak);
     }
 
+    const { data: logs } = await logsPromise;
     if (logs) {
       const typedLogs = logs as (TrainingLog & {
         training_exercises: { name: string; muscle_group: string };
@@ -390,16 +403,8 @@ export function SportStatsPage() {
     // archived, so removing an exercise or plan does not hide its progress.
     // Going through plans (not through all training logs) avoids the 1000-row
     // API cap, which would silently drop old exercises.
-    const { data: plans } = await supabase
-      .from("training_plans")
-      .select("id, is_active")
-      .eq("user_id", uid());
+    const { plans, exs } = await plansPromise;
     const planActive = new Map((plans ?? []).map((p) => [p.id as string, p.is_active as boolean]));
-    const planIds = [...planActive.keys()];
-
-    const { data: exs } = planIds.length
-      ? await supabase.from("training_exercises").select("*").in("plan_id", planIds)
-      : { data: [] as TrainingExercise[] };
     const all = (exs ?? []) as TrainingExercise[];
     const isArchived = (ex: TrainingExercise) =>
       ex.is_active === false || planActive.get(ex.plan_id) !== true;

@@ -431,7 +431,8 @@ export function NutritionWaterPage() {
     setLogs([]);
     setWaterLogs([]);
     setBurned(0);
-    const [nRes, wRes, profileRes, burnedRes] = await Promise.all([
+    // All five in one round trip; the weight used to wait for the others.
+    const [nRes, wRes, profileRes, burnedRes, { data: wt }] = await Promise.all([
       supabase
         .from("nutrition_log")
         .select("*")
@@ -456,14 +457,14 @@ export function NutritionWaterPage() {
           return { kcal: 0, failed: true };
         },
       ),
+      supabase
+        .from("weight_log")
+        .select("weight_kg")
+        .eq("user_id", uid())
+        .order("date", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
     ]);
-    const { data: wt } = await supabase
-      .from("weight_log")
-      .select("weight_kg")
-      .eq("user_id", uid())
-      .order("date", { ascending: false })
-      .limit(1)
-      .maybeSingle();
     // The user switched day again while this load was in flight.
     if (seq !== loadSeq.current) return;
 
