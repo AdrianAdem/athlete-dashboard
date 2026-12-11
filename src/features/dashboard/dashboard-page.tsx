@@ -56,6 +56,7 @@ import { WIDGETS, type WidgetProps } from "./widgets";
 import type { WidgetColor } from "./widget-card";
 import { siGarmin } from "simple-icons";
 import whoopPuck from "@/assets/logos/whoop-puck.svg";
+import appIcon from "@/assets/logos/app-icon.png";
 import healthConnectLogo from "@/assets/logos/health-connect.png";
 
 function greeting(hour: number): string {
@@ -389,7 +390,13 @@ export function DashboardPage() {
                               !connected && "opacity-50",
                             )}
                           >
-                            <img src={look.image} alt="" className="h-9 w-9" />
+                            <img
+                              src={look.image}
+                              alt=""
+                              className={
+                                look.fullBleed ? "h-full w-full rounded-[14px]" : "h-9 w-9"
+                              }
+                            />
                           </span>
                         ) : look.logo ? (
                           // Brand logo on a white tile, like an app icon.
@@ -490,11 +497,14 @@ const PROVIDER_LOOK: Record<
     logo?: { path: string; hex: string };
     /** Brand artwork supplied as a file, shown unmodified as the brand requires. */
     image?: string;
+    /** The image is a whole app icon and fills the tile. */
+    fullBleed?: boolean;
     /** Wordmarks are wide and thin in their square viewBox; draw them larger. */
     wordmark?: boolean;
   }
 > = {
-  app: { icon: Activity, color: "red" },
+  // Our own app icon, full-bleed like on the home screen.
+  app: { icon: Activity, color: "red", image: appIcon, fullBleed: true },
   garmin: { icon: Watch, color: "teal", logo: siGarmin, wordmark: true },
   // Apple allows its Health icon only as Apple's own artwork and only once the
   // app really works with Apple Health, and forbids the Apple logo; until the
