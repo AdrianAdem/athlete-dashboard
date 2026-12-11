@@ -54,7 +54,7 @@ import {
 import { useDashboardData, type DataSource } from "./use-dashboard-data";
 import { WIDGETS, type WidgetProps } from "./widgets";
 import type { WidgetColor } from "./widget-card";
-import { siApple, siGarmin } from "simple-icons";
+import { siGarmin } from "simple-icons";
 
 function greeting(hour: number): string {
   if (hour < 11) return "Morgen";
@@ -483,9 +483,10 @@ const PROVIDER_LOOK: Record<
 > = {
   app: { icon: Activity, color: "red" },
   garmin: { icon: Watch, color: "teal", logo: siGarmin, wordmark: true },
-  // Apple allows the Health app icon only under its HealthKit rules, so the
-  // Apple logo stands in until the integration exists.
-  "apple-health": { icon: Heart, color: "rose", logo: siApple },
+  // Apple allows its Health icon only as Apple's own artwork and only once the
+  // app really works with Apple Health, and forbids the Apple logo; until the
+  // integration exists this stays a neutral placeholder.
+  "apple-health": { icon: Heart, color: "rose" },
   "health-connect": { icon: HeartPulse, color: "blue" },
   oura: { icon: CircleDot, color: "slate" },
   whoop: { icon: Activity, color: "slate" },
