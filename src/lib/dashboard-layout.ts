@@ -44,7 +44,7 @@ export const WIDGET_PROVIDERS = [
   { id: "apple-health", name: "Apple Health", widgets: [] },
   { id: "health-connect", name: "Health Connect", widgets: [] },
   { id: "oura", name: "Oura", widgets: [] },
-  { id: "whoop", name: "Whoop", widgets: [] },
+  { id: "whoop", name: "WHOOP", widgets: [] },
   { id: "polar", name: "Polar", widgets: [] },
 ] as const satisfies readonly { id: string; name: string; widgets: readonly WidgetId[] }[];
 export type ProviderId = (typeof WIDGET_PROVIDERS)[number]["id"];
