@@ -55,6 +55,7 @@ import { useDashboardData, type DataSource } from "./use-dashboard-data";
 import { WIDGETS, type WidgetProps } from "./widgets";
 import type { WidgetColor } from "./widget-card";
 import { siGarmin } from "simple-icons";
+import whoopPuck from "@/assets/logos/whoop-puck.svg";
 
 function greeting(hour: number): string {
   if (hour < 11) return "Morgen";
@@ -380,7 +381,16 @@ export function DashboardPage() {
                         onClick={() => setProvider(p.id)}
                         className="flex min-h-[72px] w-full items-center gap-4 rounded-[20px] px-2 text-left focus-visible:outline-2 focus-visible:outline-[var(--tb-active)] active:bg-ink/5 disabled:active:bg-transparent"
                       >
-                        {look.logo ? (
+                        {look.image ? (
+                          <span
+                            className={cn(
+                              "grid h-[52px] w-[52px] flex-none place-items-center rounded-[14px] bg-white ring-1 ring-ink/10",
+                              !connected && "opacity-50",
+                            )}
+                          >
+                            <img src={look.image} alt="" className="h-9 w-9" />
+                          </span>
+                        ) : look.logo ? (
                           // Brand logo on a white tile, like an app icon.
                           <span
                             className={cn(
@@ -477,6 +487,8 @@ const PROVIDER_LOOK: Record<
     icon: LucideIcon;
     color: WidgetColor;
     logo?: { path: string; hex: string };
+    /** Brand artwork supplied as a file, shown unmodified as the brand requires. */
+    image?: string;
     /** Wordmarks are wide and thin in their square viewBox; draw them larger. */
     wordmark?: boolean;
   }
@@ -489,7 +501,9 @@ const PROVIDER_LOOK: Record<
   "apple-health": { icon: Heart, color: "rose" },
   "health-connect": { icon: HeartPulse, color: "blue" },
   oura: { icon: CircleDot, color: "slate" },
-  whoop: { icon: Activity, color: "slate" },
+  // WHOOP's "Puck" mark, from WHOOP's own logo pack (their guidelines name
+  // it for app-icon use).
+  whoop: { icon: Activity, color: "slate", image: whoopPuck },
   polar: { icon: Watch, color: "slate" },
 };
 
