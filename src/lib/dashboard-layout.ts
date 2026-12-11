@@ -3,16 +3,24 @@ import { uid } from "./auth";
 
 export type WidgetSize = "s" | "m" | "l";
 
-/** Every widget the home screen knows, with the sizes it can take. */
+/**
+ * Every widget the home screen knows, with the sizes it can take. The first
+ * size is the one a newly added widget starts in.
+ */
 export const WIDGET_SIZES = {
-  kalorien: ["l", "m"],
-  wasser: ["s", "m"],
-  gewicht: ["s", "m"],
-  training: ["m", "s"],
-  routinen: ["s", "m"],
-  todos: ["m", "l"],
-  erholung: ["m", "s"],
-  schnellzugriff: ["m"],
+  kalorien: ["l", "m", "s"],
+  wasser: ["s", "m", "l"],
+  gewicht: ["s", "m", "l"],
+  training: ["m", "s", "l"],
+  routinen: ["s", "m", "l"],
+  todos: ["m", "s", "l"],
+  erholung: ["s", "m", "l"],
+  ruhepuls: ["s", "m", "l"],
+  hrv: ["s", "m", "l"],
+  schlaf: ["m", "s", "l"],
+  stress: ["s", "m", "l"],
+  schritte: ["s", "m", "l"],
+  schnellzugriff: ["m", "s", "l"],
 } as const satisfies Record<string, readonly WidgetSize[]>;
 
 export type WidgetId = keyof typeof WIDGET_SIZES;
@@ -59,10 +67,11 @@ export function normalizeLayout(raw: unknown): LayoutItem[] {
   return out;
 }
 
-/** Next size in the widget's own cycle. */
+/** Next size when tapping the size grip: always small, medium, large, small. */
 export function nextSize(item: LayoutItem): WidgetSize {
   const allowed: readonly WidgetSize[] = WIDGET_SIZES[item.id];
-  return allowed[(allowed.indexOf(item.size) + 1) % allowed.length];
+  const order = (["s", "m", "l"] as const).filter((s) => allowed.includes(s));
+  return order[(order.indexOf(item.size) + 1) % order.length];
 }
 
 /** Widgets not on the home screen, in registry order. */

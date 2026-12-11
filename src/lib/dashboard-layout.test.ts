@@ -43,8 +43,8 @@ describe("normalizeLayout", () => {
     ).toEqual([{ id: "kalorien", size: "l" }]);
   });
 
-  it("replaces a size the widget does not support with its first size", () => {
-    expect(normalizeLayout([{ id: "schnellzugriff", size: "s" }])).toEqual([
+  it("replaces a missing or unknown size with the widget's first size", () => {
+    expect(normalizeLayout([{ id: "schnellzugriff", size: "xl" }])).toEqual([
       { id: "schnellzugriff", size: "m" },
     ]);
     expect(normalizeLayout([{ id: "wasser" }])).toEqual([{ id: "wasser", size: "s" }]);
@@ -58,14 +58,22 @@ describe("normalizeLayout", () => {
 });
 
 describe("editing", () => {
-  it("cycles sizes within what the widget allows", () => {
-    expect(nextSize({ id: "kalorien", size: "l" })).toBe("m");
+  it("cycles small, medium, large whatever the start size", () => {
+    expect(nextSize({ id: "kalorien", size: "l" })).toBe("s");
+    expect(nextSize({ id: "kalorien", size: "s" })).toBe("m");
     expect(nextSize({ id: "kalorien", size: "m" })).toBe("l");
-    expect(nextSize({ id: "schnellzugriff", size: "m" })).toBe("m");
   });
 
   it("lists the widgets that can still be added", () => {
-    expect(hiddenWidgets(DEFAULT_LAYOUT)).toEqual(["erholung", "schnellzugriff"]);
+    expect(hiddenWidgets(DEFAULT_LAYOUT)).toEqual([
+      "erholung",
+      "ruhepuls",
+      "hrv",
+      "schlaf",
+      "stress",
+      "schritte",
+      "schnellzugriff",
+    ]);
   });
 
   it("happy path: remove, resize and add again round-trips through normalize", () => {
@@ -82,15 +90,14 @@ describe("editing", () => {
 
 describe("sizeForDrag", () => {
   const cell = { w: 170, h: 190, gap: 12 };
-  it("snaps to the nearest allowed size", () => {
-    // todos allows m and l: dragging down past half a row grows it to large
+  it("snaps to the nearest size", () => {
+    // dragging down past half a row grows a medium widget to large
     expect(sizeForDrag({ id: "todos", size: "m" }, 352, 320, cell)).toBe("l");
     expect(sizeForDrag({ id: "todos", size: "l" }, 352, 220, cell)).toBe("m");
-    // wasser allows s and m: dragging right widens it
+    // dragging right widens a small widget, dragging back narrows it
     expect(sizeForDrag({ id: "wasser", size: "s" }, 300, 190, cell)).toBe("m");
     expect(sizeForDrag({ id: "wasser", size: "m" }, 200, 190, cell)).toBe("s");
-  });
-  it("never picks a size the widget does not support", () => {
-    expect(sizeForDrag({ id: "schnellzugriff", size: "m" }, 170, 190, cell)).toBe("m");
+    // a large widget pulled into one cell becomes small
+    expect(sizeForDrag({ id: "kalorien", size: "l" }, 160, 180, cell)).toBe("s");
   });
 });

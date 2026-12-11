@@ -5,7 +5,19 @@ import { cn } from "@/lib/utils";
 import { useSquircle } from "@/lib/squircle";
 
 export type WidgetColor =
-  "red" | "blue" | "yellow" | "green" | "violet" | "teal" | "orange" | "slate";
+  | "red"
+  | "blue"
+  | "yellow"
+  | "green"
+  | "violet"
+  | "teal"
+  | "orange"
+  | "slate"
+  | "rose"
+  | "cyan"
+  | "indigo"
+  | "amber"
+  | "lime";
 export type WidgetState = "ready" | "loading" | "error";
 
 const RADIUS = 30;

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { getBurnedCalories } from "@/lib/strava-service";
 import { supabase } from "@/lib/supabase";
 import { uid } from "@/lib/auth";
-import { isRoutineActiveToday, todayString } from "@/lib/utils";
+import { daysFromToday, isRoutineActiveToday, todayString } from "@/lib/utils";
+import { getGarminData, type GarminHealthEntry } from "@/lib/garmin-service";
 import { useDayChange } from "@/lib/use-day-change";
 import type {
   DailyTodo,
@@ -18,7 +19,7 @@ import type {
 export type HomeTodo = (DailyTodo | SportTodo) & { table: "daily_todos" | "sport_todos" };
 
 export type DataSource =
-  "profile" | "nutrition" | "water" | "weight" | "training" | "routines" | "todos";
+  "profile" | "nutrition" | "water" | "weight" | "training" | "routines" | "todos" | "garmin";
 
 export interface DashboardData {
   name: string;
@@ -37,6 +38,8 @@ export interface DashboardData {
   trainingCount: number;
   routines: { total: number; done: number; items: { name: string; done: boolean }[] };
   todos: HomeTodo[];
+  /** Garmin days of the last two weeks, any order; widgets pick what they need. */
+  garmin: GarminHealthEntry[];
 }
 
 const EMPTY: DashboardData = {
@@ -47,6 +50,7 @@ const EMPTY: DashboardData = {
   trainingCount: 0,
   routines: { total: 0, done: 0, items: [] },
   todos: [],
+  garmin: [],
 };
 
 /**
@@ -63,6 +67,7 @@ export function useDashboardData() {
     const today = todayString();
     const errors = new Set<DataSource>();
 
+    let garminFailed = false;
     const [
       todosRes,
       sportTodosRes,
@@ -72,6 +77,7 @@ export function useDashboardData() {
       trainingRes,
       profileRes,
       burned,
+      garmin,
     ] = await Promise.all([
       supabase
         .from("daily_todos")
@@ -109,6 +115,11 @@ export function useDashboardData() {
         console.error(err);
         return 0;
       }),
+      getGarminData(daysFromToday(-13), today).catch((err: unknown) => {
+        console.error(err);
+        garminFailed = true;
+        return [] as GarminHealthEntry[];
+      }),
     ]);
 
     if (todosRes.error || sportTodosRes.error) errors.add("todos");
@@ -117,6 +128,7 @@ export function useDashboardData() {
     if (weightRes.error) errors.add("weight");
     if (trainingRes.error) errors.add("training");
     if (profileRes.error) errors.add("profile");
+    if (garminFailed) errors.add("garmin");
 
     const totals = ((nutritionRes.data ?? []) as NutritionLog[]).reduce(
       (acc, n) => ({
@@ -155,6 +167,7 @@ export function useDashboardData() {
       weights: (weightRes.data ?? []) as WeightLog[],
       trainingCount: trainingRes.data?.length ?? 0,
       routines,
+      garmin,
       todos: [
         ...((sportTodosRes.data ?? []) as SportTodo[]).map((t) => ({
           ...t,
