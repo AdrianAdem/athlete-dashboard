@@ -54,6 +54,14 @@ export function DashboardPage() {
   const [saveError, setSaveError] = useState(false);
   const [saving, setSaving] = useState(false);
   const saved = useRef<LayoutItem[]>([]);
+  // Widgets size their numerals from the window width; re-render on rotation
+  // or Split View so they pick up the new room.
+  const [, setViewportWidth] = useState(() => window.innerWidth);
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   useEffect(() => {
     loadLayout()
@@ -197,9 +205,11 @@ export function DashboardPage() {
                     key={item.id}
                     item={item}
                     editing={editing}
-                    onRemove={() => setLayout(layout.filter((i) => i.id !== item.id))}
+                    // Functional updates: two quick changes in one frame must not
+                    // overwrite each other with a stale layout.
+                    onRemove={() => setLayout((l) => l && l.filter((i) => i.id !== item.id))}
                     onResize={(size) =>
-                      setLayout(layout.map((i) => (i.id === item.id ? { ...i, size } : i)))
+                      setLayout((l) => l && l.map((i) => (i.id === item.id ? { ...i, size } : i)))
                     }
                     onLongPress={() => {
                       if (layoutFailed || saving) return false;

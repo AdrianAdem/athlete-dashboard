@@ -468,6 +468,110 @@
   --core: #5a5a66;
   --side: #7a7a88;
 }
+/* Garmin widgets: neighbours of the plate colours, so a row of them still
+   reads as one family next to the training plates. */
+.w-rose {
+  --rim: #b3124f;
+  --deep: #36031a;
+  --core: #ff4f8b;
+  --side: #ff8a5c;
+}
+.w-cyan {
+  --rim: #0a6f8c;
+  --deep: #021f2b;
+  --core: #1fc8f0;
+  --side: #7cf2c0;
+}
+.w-indigo {
+  --rim: #3a33b8;
+  --deep: #0c0a36;
+  --core: #6f74ff;
+  --side: #c06bff;
+}
+.w-amber {
+  --rim: #b0560a;
+  --deep: #301502;
+  --core: #ffae1f;
+  --side: #ff5f3a;
+}
+.w-lime {
+  --rim: #4f7a0c;
+  --deep: #152402;
+  --core: #9ee02a;
+  --side: #2ad0a0;
+}
+
+/* Medium: numeral left, instrument right. Large: everything stacked with
+   the detail figures at the bottom. */
+.w-mid--row {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 16px;
+}
+.w-mid--row > :not(.w-num) {
+  flex: 1;
+  min-width: 0;
+  max-width: 55%;
+}
+.w-mid--large {
+  gap: 20px;
+}
+.w-mid--tight {
+  gap: 6px;
+}
+.w-mid--tight > svg,
+.w-mid--tight > .w-scale {
+  display: none;
+}
+.w-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.w-stats dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.56);
+}
+.w-stats dd {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.w-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.w-list .dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+}
+.w-list li.done {
+  color: rgba(255, 255, 255, 0.5);
+}
+.w-list li.done .dot {
+  background: var(--marker);
+  border-color: var(--marker);
+}
 
 /* Loading: the widget's own shape and colour, breathing. */
 .w-skeleton {

@@ -159,3 +159,30 @@ export function Bars({ value }: { value: number }) {
     </svg>
   );
 }
+
+/**
+ * Sleep phases as one segmented line: deep (the marker), light, REM, awake.
+ * Segment widths follow the share of the night.
+ */
+export function Phases({ values }: { values: number[] }) {
+  const total = values.reduce((a, b) => a + b, 0) || 1;
+  const strokes = [MARKER, LINE, "rgba(255,255,255,.8)", FAINT];
+  const widths = values.map((v) => (v / total) * 140);
+  const starts = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
+  return (
+    <svg aria-hidden="true" className="block w-full" viewBox="0 0 140 34" height={34}>
+      {widths.map((w, i) => (
+        <line
+          key={i}
+          x1={starts[i] + (i ? 1.5 : 0)}
+          x2={Math.max(starts[i], starts[i] + w - 1.5)}
+          y1={17}
+          y2={17}
+          stroke={strokes[i] ?? LINE}
+          strokeWidth={8}
+          strokeLinecap="butt"
+        />
+      ))}
+    </svg>
+  );
+}
