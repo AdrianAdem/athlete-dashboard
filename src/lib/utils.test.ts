@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cn, isRoutineActiveToday, todayString, toLocalDateString } from "./utils";
+import { ageFrom, cn, isRoutineActiveToday, todayString, toLocalDateString } from "./utils";
 
 describe("cn", () => {
   it("merges conflicting tailwind classes, last one winning", () => {
@@ -49,5 +49,17 @@ describe("toLocalDateString", () => {
 
   it("also holds in summer time, where the gap is two hours", () => {
     expect(toLocalDateString(new Date("2026-07-14T22:30:00Z"))).toBe("2026-07-15");
+  });
+});
+
+describe("ageFrom", () => {
+  it("counts full years and waits for the birthday", () => {
+    const today = new Date(2026, 11, 11); // 11 Dec 2026
+    expect(ageFrom("1999-04-12", today)).toBe(27);
+    expect(ageFrom("1999-12-12", today)).toBe(26);
+    expect(ageFrom("1999-12-11", today)).toBe(27);
+    expect(ageFrom("", today)).toBeNull();
+    expect(ageFrom("2030-01-01", today)).toBeNull();
+    expect(ageFrom("kein datum", today)).toBeNull();
   });
 });

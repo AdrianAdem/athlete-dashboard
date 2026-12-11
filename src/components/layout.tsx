@@ -12,7 +12,7 @@ const tabs = [
   { path: "/sport", label: "Sport", icon: Dumbbell },
   { path: "/ernaehrung", label: "Ernährung", icon: Flame },
   { path: "/ausdauer", label: "Ausdauer", icon: HeartPulse },
-  { path: "/einstellungen", label: "Profil", icon: User },
+  { path: "/profil", label: "Profil", icon: User },
 ];
 
 export function Layout() {
@@ -44,7 +44,11 @@ export function Layout() {
   const activeIndex = Math.max(
     0,
     tabs.findIndex((t) =>
-      t.path === "/" ? location.pathname === "/" : location.pathname.startsWith(t.path),
+      t.path === "/"
+        ? location.pathname === "/"
+        : // Settings is reached from the profile, so it keeps that tab lit.
+          location.pathname.startsWith(t.path) ||
+          (t.path === "/profil" && location.pathname.startsWith("/einstellungen")),
     ),
   );
   const hidden = keyboardOpen || immersive;

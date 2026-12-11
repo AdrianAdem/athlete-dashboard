@@ -25,6 +25,12 @@ const WeeklyReportPage = lazy(() =>
     default: m.WeeklyReportPage,
   })),
 );
+const ProfilePage = lazy(() =>
+  import("@/features/settings/profile-page").then((m) => ({ default: m.ProfilePage })),
+);
+const ProfileEditPage = lazy(() =>
+  import("@/features/settings/profile-edit-page").then((m) => ({ default: m.ProfileEditPage })),
+);
 const SettingsPage = lazy(() =>
   import("@/features/settings/settings-page").then((m) => ({ default: m.SettingsPage })),
 );
@@ -95,6 +101,8 @@ function GatedApp() {
                 <Route path="/kalender" element={<Navigate to="/" replace />} />
                 {/* Settings */}
                 <Route path="/einstellungen" element={<SettingsPage />} />
+                <Route path="/profil" element={<ProfilePage />} />
+                <Route path="/profil/bearbeiten" element={<ProfileEditPage />} />
 
                 {/* Sport */}
                 <Route path="/sport" element={<SportPage />} />
