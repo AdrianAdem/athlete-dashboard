@@ -4,7 +4,18 @@ import { supabase } from "@/lib/supabase";
 import { uid } from "@/lib/auth";
 import { isRoutineActiveToday, todayString } from "@/lib/utils";
 import { useDayChange } from "@/lib/use-day-change";
-import type { DailyTodo, NutritionLog, Routine, WaterLog, WeightLog } from "@/types/database";
+import type {
+  DailyTodo,
+  NutritionLog,
+  Routine,
+  SportTodo,
+  WaterLog,
+  WeightLog,
+} from "@/types/database";
+
+// The Todos page writes new todos to sport_todos and also lists daily_todos;
+// Home has to read both or it stays empty.
+export type HomeTodo = (DailyTodo | SportTodo) & { table: "daily_todos" | "sport_todos" };
 
 export type DataSource =
   "profile" | "nutrition" | "water" | "weight" | "training" | "routines" | "todos";
@@ -25,7 +36,7 @@ export interface DashboardData {
   weights: WeightLog[];
   trainingCount: number;
   routines: { total: number; done: number; items: { name: string; done: boolean }[] };
-  todos: DailyTodo[];
+  todos: HomeTodo[];
 }
 
 const EMPTY: DashboardData = {
@@ -52,41 +63,55 @@ export function useDashboardData() {
     const today = todayString();
     const errors = new Set<DataSource>();
 
-    const [todosRes, nutritionRes, waterRes, weightRes, trainingRes, profileRes, burned] =
-      await Promise.all([
-        supabase
-          .from("daily_todos")
-          .select("*")
-          .eq("user_id", uid())
-          .eq("due_date", today)
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("nutrition_log")
-          .select("calories, protein_g, carbs_g, fat_g")
-          .eq("user_id", uid())
-          .eq("date", today),
-        supabase.from("water_log").select("amount_ml").eq("user_id", uid()).eq("date", today),
-        supabase
-          .from("weight_log")
-          .select("*")
-          .eq("user_id", uid())
-          .order("date", { ascending: false })
-          .limit(7),
-        supabase.from("training_logs").select("id").eq("user_id", uid()).eq("date", today),
-        supabase
-          .from("user_profiles")
-          .select("name, calorie_goal, water_goal_ml")
-          .eq("id", uid())
-          .maybeSingle(),
-        // Without activity calories the card still works on the base goal,
-        // so a failure here is only logged and does not mark the card broken.
-        getBurnedCalories(today).catch((err: unknown) => {
-          console.error(err);
-          return 0;
-        }),
-      ]);
+    const [
+      todosRes,
+      sportTodosRes,
+      nutritionRes,
+      waterRes,
+      weightRes,
+      trainingRes,
+      profileRes,
+      burned,
+    ] = await Promise.all([
+      supabase
+        .from("daily_todos")
+        .select("*")
+        .eq("user_id", uid())
+        .eq("due_date", today)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("sport_todos")
+        .select("*")
+        .eq("user_id", uid())
+        .eq("due_date", today)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("nutrition_log")
+        .select("calories, protein_g, carbs_g, fat_g")
+        .eq("user_id", uid())
+        .eq("date", today),
+      supabase.from("water_log").select("amount_ml").eq("user_id", uid()).eq("date", today),
+      supabase
+        .from("weight_log")
+        .select("*")
+        .eq("user_id", uid())
+        .order("date", { ascending: false })
+        .limit(7),
+      supabase.from("training_logs").select("id").eq("user_id", uid()).eq("date", today),
+      supabase
+        .from("user_profiles")
+        .select("name, calorie_goal, water_goal_ml")
+        .eq("id", uid())
+        .maybeSingle(),
+      // Without activity calories the card still works on the base goal,
+      // so a failure here is only logged and does not mark the card broken.
+      getBurnedCalories(today).catch((err: unknown) => {
+        console.error(err);
+        return 0;
+      }),
+    ]);
 
-    if (todosRes.error) errors.add("todos");
+    if (todosRes.error || sportTodosRes.error) errors.add("todos");
     if (nutritionRes.error) errors.add("nutrition");
     if (waterRes.error) errors.add("water");
     if (weightRes.error) errors.add("weight");
@@ -130,7 +155,16 @@ export function useDashboardData() {
       weights: (weightRes.data ?? []) as WeightLog[],
       trainingCount: trainingRes.data?.length ?? 0,
       routines,
-      todos: (todosRes.data ?? []) as DailyTodo[],
+      todos: [
+        ...((sportTodosRes.data ?? []) as SportTodo[]).map((t) => ({
+          ...t,
+          table: "sport_todos" as const,
+        })),
+        ...((todosRes.data ?? []) as DailyTodo[]).map((t) => ({
+          ...t,
+          table: "daily_todos" as const,
+        })),
+      ],
     });
     setFailed(errors);
     setLoading(false);
@@ -143,16 +177,18 @@ export function useDashboardData() {
   // background it still showed yesterday's numbers.
   useDayChange(() => void load());
 
-  const toggleTodo = async (todo: DailyTodo) => {
+  const toggleTodo = async (todo: HomeTodo) => {
     setTodoError(false);
     const flip = (completed: boolean) =>
       setData((d) => ({
         ...d,
-        todos: d.todos.map((t) => (t.id === todo.id ? { ...t, completed } : t)),
+        todos: d.todos.map((t) =>
+          t.id === todo.id && t.table === todo.table ? { ...t, completed } : t,
+        ),
       }));
     flip(!todo.completed);
     const { error } = await supabase
-      .from("daily_todos")
+      .from(todo.table)
       .update({ completed: !todo.completed })
       .eq("id", todo.id);
     if (error) {

@@ -74,7 +74,7 @@
   position: fixed;
   left: 50%;
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  width: min(352px, calc(100% - 32px));
+  width: min(372px, calc(100% - 24px));
   translate: -50% 0;
   z-index: 50;
   animation: tb-in var(--dur-3) var(--ease-out) both;
