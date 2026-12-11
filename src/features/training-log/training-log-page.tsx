@@ -297,7 +297,7 @@ export function TrainingLogPage() {
         </section>
 
         {currentEx && (
-          <section className="flex-1 border-t border-ink/10 px-5 pt-6">
+          <section className="flex-1 border-t border-ink/10 px-5 pt-6 pb-4">
             <h2 className="text-[24px] leading-tight font-bold">{currentEx.name}</h2>
             <p className="mt-1 text-[15px] text-[var(--mute)]">{currentEx.muscle_group}</p>
             {currentEx.previous_log && currentEx.previous_log.length > 0 && (
@@ -404,7 +404,6 @@ export function TrainingLogPage() {
             <p className="mt-3 text-[13px] text-[var(--mute)]">
               Satznummer antippen, um einen Satz zu entfernen.
             </p>
-            <div className="h-28" aria-hidden />
           </section>
         )}
 
