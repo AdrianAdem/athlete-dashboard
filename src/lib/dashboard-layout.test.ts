@@ -1,4 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// These tests cover pure layout logic. The module also imports the Supabase
+// client, which throws without env variables (as in CI), so stub it out.
+vi.mock("./supabase", () => ({ supabase: {} }));
+vi.mock("./auth", () => ({ uid: () => "user-1" }));
+
 import { DEFAULT_LAYOUT, hiddenWidgets, nextSize, normalizeLayout } from "./dashboard-layout";
 
 describe("normalizeLayout", () => {
