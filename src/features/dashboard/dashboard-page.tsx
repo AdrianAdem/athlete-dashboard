@@ -56,6 +56,7 @@ import { WIDGETS, type WidgetProps } from "./widgets";
 import type { WidgetColor } from "./widget-card";
 import { siGarmin } from "simple-icons";
 import whoopPuck from "@/assets/logos/whoop-puck.svg";
+import healthConnectLogo from "@/assets/logos/health-connect.png";
 
 function greeting(hour: number): string {
   if (hour < 11) return "Morgen";
@@ -499,7 +500,9 @@ const PROVIDER_LOOK: Record<
   // app really works with Apple Health, and forbids the Apple logo; until the
   // integration exists this stays a neutral placeholder.
   "apple-health": { icon: Heart, color: "rose" },
-  "health-connect": { icon: HeartPulse, color: "blue" },
+  // Official icon from Google's Health Connect UI guidelines (developer.android.com),
+  // which ask for a white or light background.
+  "health-connect": { icon: HeartPulse, color: "blue", image: healthConnectLogo },
   oura: { icon: CircleDot, color: "slate" },
   // WHOOP's "Puck" mark, from WHOOP's own logo pack (their guidelines name
   // it for app-icon use).
