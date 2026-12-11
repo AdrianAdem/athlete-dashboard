@@ -45,3 +45,15 @@ export function isRoutineActiveToday(startDate: string | null, endDate: string |
   if (endDate && today > endDate) return false;
   return true;
 }
+
+/** Full years since an ISO birth date, or null when unknown. */
+export function ageFrom(birthDate: string, today = new Date()): number | null {
+  if (!birthDate) return null;
+  const [y, m, d] = birthDate.split("-").map(Number);
+  if (!y || !m || !d) return null;
+  let age = today.getFullYear() - y;
+  const beforeBirthday =
+    today.getMonth() + 1 < m || (today.getMonth() + 1 === m && today.getDate() < d);
+  if (beforeBirthday) age--;
+  return age < 0 ? null : age;
+}

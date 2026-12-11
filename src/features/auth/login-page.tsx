@@ -227,7 +227,7 @@ export function LoginPage() {
               Mit Apple {verb}
             </button>
             <GlassButton
-              className="h-[52px] w-full text-[16px] disabled:opacity-60"
+              className="!h-[52px] w-full font-[system-ui] !text-[16px] disabled:opacity-60"
               disabled={busy}
               onClick={() => void oauth("google")}
             >

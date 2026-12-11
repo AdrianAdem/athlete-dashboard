@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { setThemePref, useThemePref, type ThemePref } from "@/lib/theme";
 import { PageHeader } from "@/components/glass/page-header";
-import { Save, Download, Check, AlertCircle, Link2, Unlink, RefreshCw } from "lucide-react";
+import { Download, Link2, Unlink, RefreshCw } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { uid, useAuth } from "@/lib/auth";
@@ -12,7 +12,6 @@ import { isNative } from "@/lib/platform";
 import { saveExportFile } from "@/lib/export-file";
 import { hasConsent, withdrawConsent } from "@/lib/consent";
 import { LegalLinks } from "@/features/legal/legal-layout";
-import { Input } from "@/components/ui/input";
 import {
   getStravaStatus,
   finalizeStravaConnection,
@@ -22,8 +21,6 @@ import {
 } from "@/lib/strava-service";
 import { getGarminData } from "@/lib/garmin-service";
 import { cn, todayString, toLocalDateString } from "@/lib/utils";
-
-type SaveStatus = "idle" | "saving" | "saved" | "error";
 
 // Reasons strava-auth puts into the redirect after a failed connect.
 const STRAVA_ERROR_MESSAGES: Record<string, string> = {
@@ -45,7 +42,6 @@ export function SettingsPage() {
   const themePref = useThemePref();
   const [searchParams, setSearchParams] = useSearchParams();
   const finalizedState = useRef<string | null>(null);
-  const [status, setStatus] = useState<SaveStatus>("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
   // Strava connection state
@@ -62,15 +58,6 @@ export function SettingsPage() {
   // most recent synced day instead of an (impossible) in-app login.
   const [garminLastSync, setGarminLastSync] = useState<string | null>(null);
 
-  const [name, setName] = useState("");
-  const [heightCm, setHeightCm] = useState(0);
-  const [birthDate, setBirthDate] = useState("");
-  const [calorieGoal, setCalorieGoal] = useState(2500);
-  // null = automatic (derived from calorie goal and body weight)
-  const [proteinGoal, setProteinGoal] = useState<number | null>(null);
-  const [carbsGoal, setCarbsGoal] = useState<number | null>(null);
-  const [fatGoal, setFatGoal] = useState<number | null>(null);
-  const [waterGoal, setWaterGoal] = useState(3000);
   const { session, signOut } = useAuth();
   const [aiConsent, setAiConsent] = useState(false);
   useEffect(() => {
@@ -90,31 +77,6 @@ export function SettingsPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportMsg, setExportMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    const loadProfile = async () => {
-      const { data, error } = await supabase
-        .from("user_profiles")
-        .select("*")
-        .eq("id", uid())
-        .single();
-      if (error) {
-        console.error("Profile load error:", error);
-        return;
-      }
-      if (data) {
-        setName(data.name ?? "");
-        setHeightCm(data.height_cm ?? 0);
-        setBirthDate(data.birth_date ?? "");
-        setCalorieGoal(data.calorie_goal);
-        setProteinGoal(data.protein_goal);
-        setCarbsGoal(data.carbs_goal);
-        setFatGoal(data.fat_goal);
-        setWaterGoal(data.water_goal_ml);
-      }
-    };
-    loadProfile();
-  }, []);
 
   // Strava status + callback handling
   useEffect(() => {
@@ -207,36 +169,6 @@ export function SettingsPage() {
     setTimeout(() => setStravaMsg(null), 3000);
   };
 
-  const saveProfile = async () => {
-    setStatus("saving");
-    setErrorMsg("");
-
-    const { error } = await supabase
-      .from("user_profiles")
-      .update({
-        name: name.trim(),
-        height_cm: heightCm || null,
-        birth_date: birthDate || null,
-        calorie_goal: calorieGoal,
-        // 0 means the same as empty: let the formula decide.
-        protein_goal: proteinGoal || null,
-        carbs_goal: carbsGoal || null,
-        fat_goal: fatGoal || null,
-        water_goal_ml: waterGoal,
-      })
-      .eq("id", uid());
-
-    if (error) {
-      console.error("Profile save error:", error);
-      setStatus("error");
-      setErrorMsg(error.message);
-      return;
-    }
-
-    setStatus("saved");
-    setTimeout(() => setStatus("idle"), 2000);
-  };
-
   // Full backup of everything the user owns. The earlier list missed routines,
   // cardio, custom foods, the profile and Garmin data, so the "backup" silently
   // lacked them.
@@ -314,124 +246,9 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-6 p-4 pb-32">
-      <PageHeader className="-mx-4 -mt-4 pb-1" kicker="Profil" title="Einstellungen" />
+      <PageHeader className="-mx-4 -mt-4 pb-1" back="/profil" title="Einstellungen" />
 
-      {/* Profile */}
-      <section>
-        <p className="px-1 pb-2 text-[13px] font-semibold tracking-[0.06em] text-[var(--mute)] uppercase">
-          Profil
-        </p>
-        <div className="panel space-y-4">
-          <div className="space-y-1">
-            <label className="text-xs text-neutral-500">Name</label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-xs text-neutral-500">Größe (cm)</label>
-              <Input
-                type="number"
-                value={heightCm || ""}
-                onChange={(e) => setHeightCm(Number(e.target.value))}
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs text-neutral-500">Geburtsdatum</label>
-              {/* Native date picker yields ISO dates; free text in "TT.MM.JJJJ" was
-                rejected by the DATE column and took the goal edits down with it. */}
-              <Input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Daily goals */}
-      <section>
-        <p className="px-1 pb-2 text-[13px] font-semibold tracking-[0.06em] text-[var(--mute)] uppercase">
-          Tagesziele
-        </p>
-        <div className="panel space-y-4">
-          <p className="text-xs text-neutral-600">
-            Kalorienziel ohne Sport eintragen: Kalorien aus Strava-Aktivitäten kommen am jeweiligen
-            Tag automatisch dazu. Makros leer lassen = automatisch aus Kalorienziel und
-            Körpergewicht. Richtwerte, keine medizinische Beratung (siehe Gesundheitshinweis).
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-xs text-neutral-500">Kalorien (kcal)</label>
-              <Input
-                type="number"
-                value={calorieGoal}
-                onChange={(e) => setCalorieGoal(Number(e.target.value))}
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs text-neutral-500">Protein (g)</label>
-              <Input
-                type="number"
-                value={proteinGoal ?? ""}
-                onChange={(e) => setProteinGoal(e.target.value ? Number(e.target.value) : null)}
-                placeholder="Auto"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs text-neutral-500">Kohlenhydrate (g)</label>
-              <Input
-                type="number"
-                value={carbsGoal ?? ""}
-                onChange={(e) => setCarbsGoal(e.target.value ? Number(e.target.value) : null)}
-                placeholder="Auto"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs text-neutral-500">Fett (g)</label>
-              <Input
-                type="number"
-                value={fatGoal ?? ""}
-                onChange={(e) => setFatGoal(e.target.value ? Number(e.target.value) : null)}
-                placeholder="Auto"
-              />
-            </div>
-          </div>
-          <div className="space-y-1">
-            <label className="text-xs text-neutral-500">Wasser (ml)</label>
-            <Input
-              type="number"
-              value={waterGoal}
-              onChange={(e) => setWaterGoal(Number(e.target.value))}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Save button with status */}
-      <button
-        onClick={saveProfile}
-        disabled={status === "saving"}
-        className={`flex w-full items-center justify-center gap-2 h-[52px] rounded-full text-[15px] font-semibold transition-all active:scale-[0.98] ${
-          status === "saved"
-            ? "bg-[var(--plate-green)] text-white"
-            : status === "error"
-              ? "bg-[var(--plate-red)] text-white"
-              : "bg-cream text-on-cream disabled:opacity-50"
-        }`}
-      >
-        {status === "saving" && <Save className="h-4 w-4 animate-pulse" />}
-        {status === "saved" && <Check className="h-4 w-4" />}
-        {status === "error" && <AlertCircle className="h-4 w-4" />}
-        {status === "idle" && <Save className="h-4 w-4" />}
-        {status === "saving"
-          ? "Speichern..."
-          : status === "saved"
-            ? "Gespeichert!"
-            : status === "error"
-              ? "Fehler!"
-              : "Profil speichern"}
-      </button>
-
-      {status === "error" && errorMsg && (
-        <p className="text-xs text-red-400 text-center">{errorMsg}</p>
-      )}
+      {errorMsg && <p className="text-center text-xs text-red-500">{errorMsg}</p>}
 
       {/* Connections */}
       <section>
