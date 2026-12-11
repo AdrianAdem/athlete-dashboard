@@ -247,36 +247,53 @@ export function DashboardPage() {
       )}
 
       <Dialog open={adding} onOpenChange={setAdding}>
-        <DialogContent className="bottom-[max(16px,env(safe-area-inset-bottom))] mx-auto max-w-[calc(100%-32px)] rounded-[30px] border-ink/10 bg-neutral-900 pb-6">
-          <DialogTitle>Widget hinzufügen</DialogTitle>
-          <DialogDescription className="text-[13px] text-[var(--mute)]">
-            Erscheint unten auf der Startseite. Danach kannst du es verschieben.
+        {/* Full-width sheet with the home grid's own side padding, so the
+            previews are exactly as wide as on the home screen (on phones). */}
+        <DialogContent className="max-h-[90dvh] gap-3 rounded-t-[38px] px-4 sm:max-w-[430px]">
+          <DialogTitle className="px-2">Widget hinzufügen</DialogTitle>
+          <DialogDescription className="px-2 text-[13px] text-[var(--mute)]">
+            Antippen fügt es unten auf der Startseite an.
           </DialogDescription>
-          <ul className="flex flex-col gap-2">
-            {hidden.map((id: WidgetId) => (
-              <li key={id}>
-                <button
-                  type="button"
-                  className={cn(
-                    "flex h-14 w-full items-center gap-3 rounded-[20px] bg-[var(--rim)] px-4 text-[15px] font-bold text-white",
-                    `w-${WIDGETS[id].color}`,
-                  )}
-                  onClick={() => {
-                    if (!layout) return;
-                    const next = [...layout, { id, size: WIDGET_SIZES[id][0] }];
-                    setAdding(false);
-                    // In edit mode "Fertig" saves; the header "+" saves right away,
-                    // or leaving the page would silently drop the new widget.
-                    if (editing) setLayout(next);
-                    else void persist(next);
-                  }}
-                >
-                  <Plus className="h-[18px] w-[18px]" aria-hidden />
-                  {WIDGETS[id].name}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="@container">
+            <ul className="grid grid-flow-row-dense grid-cols-2 gap-x-3 gap-y-5 pt-2">
+              {hidden.map((id: WidgetId) => {
+                const size = WIDGET_SIZES[id][0];
+                const [title, source] = WIDGETS[id].name.split(/ \((.*)\)$/);
+                return (
+                  <li key={id} className={cn("relative", size !== "s" && "col-span-2")}>
+                    {/* Live preview with today's data; inert so its links and
+                        buttons can't be reached, the button below covers it. */}
+                    <div inert aria-hidden="true" className={cn("w-preview", `w-preview--${size}`)}>
+                      <WidgetView id={id} {...props} editing={false} size={size} />
+                    </div>
+                    <p
+                      aria-hidden="true"
+                      className="mt-2 text-center text-[15px] leading-tight font-bold"
+                    >
+                      {title}
+                    </p>
+                    <p aria-hidden="true" className="text-center text-[13px] text-[var(--mute)]">
+                      {source ? `${source} · ${SIZE_NAMES[size]}` : SIZE_NAMES[size]}
+                    </p>
+                    <button
+                      type="button"
+                      aria-label={`${WIDGETS[id].name} hinzufügen`}
+                      className="absolute inset-0 rounded-[30px] focus-visible:outline-2 focus-visible:outline-[var(--tb-active)]"
+                      onClick={() => {
+                        if (!layout) return;
+                        const next = [...layout, { id, size }];
+                        setAdding(false);
+                        // In edit mode "Fertig" saves; the header "+" saves right away,
+                        // or leaving the page would silently drop the new widget.
+                        if (editing) setLayout(next);
+                        else void persist(next);
+                      }}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
@@ -308,7 +325,7 @@ function WidgetView({ id, ...props }: WidgetProps & { id: WidgetId }) {
   return <Component {...props} />;
 }
 
-const SIZE_NAMES: Record<WidgetSize, string> = { s: "klein", m: "mittel", l: "groß" };
+const SIZE_NAMES: Record<WidgetSize, string> = { s: "Klein", m: "Mittel", l: "Groß" };
 
 function Slot({
   item,
@@ -495,7 +512,7 @@ function Slot({
             <button
               type="button"
               className="ed-corner"
-              aria-label={`${name}: Größe ändern, aktuell ${SIZE_NAMES[item.size]}`}
+              aria-label={`${name}: Größe ändern, aktuell ${SIZE_NAMES[item.size].toLowerCase()}`}
               {...resizeHandlers}
             >
               <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden>
