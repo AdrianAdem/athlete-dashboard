@@ -5,7 +5,13 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("./supabase", () => ({ supabase: {} }));
 vi.mock("./auth", () => ({ uid: () => "user-1" }));
 
-import { DEFAULT_LAYOUT, hiddenWidgets, nextSize, normalizeLayout } from "./dashboard-layout";
+import {
+  DEFAULT_LAYOUT,
+  hiddenWidgets,
+  nextSize,
+  normalizeLayout,
+  sizeForDrag,
+} from "./dashboard-layout";
 
 describe("normalizeLayout", () => {
   it("keeps a valid saved layout as it is", () => {
@@ -71,5 +77,20 @@ describe("editing", () => {
     expect(normalizeLayout(JSON.parse(JSON.stringify(layout)))).toEqual(layout);
     expect(layout.find((i) => i.id === "todos")?.size).toBe("l");
     expect(layout.at(-1)).toEqual({ id: "wasser", size: "m" });
+  });
+});
+
+describe("sizeForDrag", () => {
+  const cell = { w: 170, h: 190, gap: 12 };
+  it("snaps to the nearest allowed size", () => {
+    // todos allows m and l: dragging down past half a row grows it to large
+    expect(sizeForDrag({ id: "todos", size: "m" }, 352, 320, cell)).toBe("l");
+    expect(sizeForDrag({ id: "todos", size: "l" }, 352, 220, cell)).toBe("m");
+    // wasser allows s and m: dragging right widens it
+    expect(sizeForDrag({ id: "wasser", size: "s" }, 300, 190, cell)).toBe("m");
+    expect(sizeForDrag({ id: "wasser", size: "m" }, 200, 190, cell)).toBe("s");
+  });
+  it("never picks a size the widget does not support", () => {
+    expect(sizeForDrag({ id: "schnellzugriff", size: "m" }, 170, 190, cell)).toBe("m");
   });
 });

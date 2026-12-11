@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Minus, Plus, Maximize2, SlidersHorizontal } from "lucide-react";
+import { Check, Minus, Plus, SlidersHorizontal } from "lucide-react";
 import {
   DndContext,
   KeyboardSensor,
@@ -29,9 +29,11 @@ import {
   hiddenWidgets,
   loadLayout,
   nextSize,
+  sizeForDrag,
   normalizeLayout,
   saveLayout,
   type LayoutItem,
+  type WidgetSize,
   type WidgetId,
 } from "@/lib/dashboard-layout";
 import { useDashboardData, type DataSource } from "./use-dashboard-data";
@@ -186,28 +188,35 @@ export function DashboardPage() {
           accessibility={{ screenReaderInstructions, announcements }}
         >
           <SortableContext items={layout.map((i) => i.id)} strategy={rectSortingStrategy}>
-            <div className="grid grid-cols-2 gap-3 px-4">
-              {layout.map((item) => (
-                <Slot
-                  key={item.id}
-                  item={item}
-                  editing={editing}
-                  onRemove={() => setLayout(layout.filter((i) => i.id !== item.id))}
-                  onResize={() =>
-                    setLayout(
-                      layout.map((i) => (i.id === item.id ? { ...i, size: nextSize(i) } : i)),
-                    )
-                  }
-                >
-                  <WidgetView id={item.id} {...props} size={item.size} />
-                </Slot>
-              ))}
+            {/* Container units size the rows: one cell is as tall as a small
+                widget is wide / 0.88, so large = 2x2 like on iOS. */}
+            <div className="@container px-4">
+              <div className="w-grid grid grid-cols-2 gap-3">
+                {layout.map((item) => (
+                  <Slot
+                    key={item.id}
+                    item={item}
+                    editing={editing}
+                    onRemove={() => setLayout(layout.filter((i) => i.id !== item.id))}
+                    onResize={(size) =>
+                      setLayout(layout.map((i) => (i.id === item.id ? { ...i, size } : i)))
+                    }
+                    onLongPress={() => {
+                      if (layoutFailed || saving) return false;
+                      setEditing(true);
+                      return true;
+                    }}
+                  >
+                    <WidgetView id={item.id} {...props} size={item.size} />
+                  </Slot>
+                ))}
+              </div>
               {editing && (
                 <button
                   type="button"
                   onClick={() => setAdding(true)}
                   disabled={hidden.length === 0}
-                  className="col-span-2 flex h-[72px] items-center justify-center gap-2 rounded-[30px] border-[1.5px] border-dashed border-ink/30 text-[15px] font-semibold text-[var(--mute)] disabled:opacity-40"
+                  className="mt-3 w-full flex h-[72px] items-center justify-center gap-2 rounded-[30px] border-[1.5px] border-dashed border-ink/30 text-[15px] font-semibold text-[var(--mute)] disabled:opacity-40"
                 >
                   <Plus className="h-[18px] w-[18px]" aria-hidden />
                   {hidden.length === 0 ? "Alle Widgets sind da" : "Widget hinzufügen"}
@@ -217,7 +226,7 @@ export function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setEditing(true)}
-                  className="col-span-2 rounded-[30px] border-[1.5px] border-dashed border-ink/30 px-6 py-12 text-center text-[15px] font-semibold text-[var(--mute)]"
+                  className="mt-3 w-full rounded-[30px] border-[1.5px] border-dashed border-ink/30 px-6 py-12 text-center text-[15px] font-semibold text-[var(--mute)]"
                 >
                   Keine Widgets. Tippe auf Anpassen, um welche hinzuzufügen.
                 </button>
@@ -228,7 +237,7 @@ export function DashboardPage() {
       )}
 
       <Dialog open={adding} onOpenChange={setAdding}>
-        <DialogContent className="max-w-[calc(100%-32px)] rounded-[30px] border-ink/10 bg-neutral-900">
+        <DialogContent className="bottom-[max(16px,env(safe-area-inset-bottom))] mx-auto max-w-[calc(100%-32px)] rounded-[30px] border-ink/10 bg-neutral-900 pb-6">
           <DialogTitle>Widget hinzufügen</DialogTitle>
           <DialogDescription className="text-[13px] text-[var(--mute)]">
             Erscheint unten auf der Startseite. Danach kannst du es verschieben.
@@ -289,17 +298,21 @@ function WidgetView({ id, ...props }: WidgetProps & { id: WidgetId }) {
   return <Component {...props} />;
 }
 
+const SIZE_NAMES: Record<WidgetSize, string> = { s: "klein", m: "mittel", l: "groß" };
+
 function Slot({
   item,
   editing,
   onRemove,
   onResize,
+  onLongPress,
   children,
 }: {
   item: LayoutItem;
   editing: boolean;
   onRemove: () => void;
-  onResize: () => void;
+  onResize: (size: WidgetSize) => void;
+  onLongPress: () => boolean;
   children: React.ReactNode;
 }) {
   const {
@@ -315,17 +328,139 @@ function Slot({
     disabled: !editing,
   });
   const name = WIDGETS[item.id].name;
+  const nodeRef = useRef<HTMLDivElement | null>(null);
+  const [resizing, setResizing] = useState(false);
+
+  // iOS: holding a widget starts the wiggle mode. The click that ends the
+  // hold must not also open the widget's page.
+  const press = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const swallowClick = useRef(false);
+  const cancelPress = () => {
+    if (press.current) window.clearTimeout(press.current.timer);
+    press.current = null;
+  };
+  const longPressHandlers = editing
+    ? {}
+    : {
+        onPointerDown: (e: React.PointerEvent) => {
+          if (e.button !== 0) return;
+          const { clientX: x, clientY: y } = e;
+          cancelPress();
+          press.current = {
+            x,
+            y,
+            timer: window.setTimeout(() => {
+              press.current = null;
+              navigator.vibrate?.(10);
+              // Only swallow the click if the hold really started edit mode.
+              swallowClick.current = onLongPress();
+            }, 500),
+          };
+        },
+        onPointerMove: (e: React.PointerEvent) => {
+          const p = press.current;
+          if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 8) cancelPress();
+        },
+        onPointerUp: cancelPress,
+        onPointerCancel: cancelPress,
+      };
+
+  // Drag the corner to resize: the widget snaps live to the allowed size
+  // closest to the finger. A plain tap still cycles sizes (and Enter does).
+  const drag = useRef<{
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    dir: number;
+    moved: boolean;
+  } | null>(null);
+  // Set after a real drag so the click the browser may fire afterwards does
+  // not also cycle the size; cleared on a timer since touch often sends none.
+  const suppressClick = useRef(false);
+  const cell = () => {
+    const grid = nodeRef.current!.parentElement!;
+    const cs = getComputedStyle(grid);
+    const gap = parseFloat(cs.columnGap) || 0;
+    return { w: (grid.clientWidth - gap) / 2, h: parseFloat(cs.gridAutoRows) || 0, gap };
+  };
+  const endDrag = () => {
+    drag.current = null;
+    setResizing(false);
+  };
+  const resizeHandlers = {
+    // dnd-kit listens to mouse/touch down on the slot; keep those away from it.
+    onMouseDown: (e: React.MouseEvent) => e.stopPropagation(),
+    onTouchStart: (e: React.TouchEvent) => e.stopPropagation(),
+    onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
+      e.stopPropagation();
+      const rect = nodeRef.current!.getBoundingClientRect();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      const grid = nodeRef.current!.parentElement!.getBoundingClientRect();
+      // A small widget in the right column can only grow to the left, so a
+      // drag to the left has to count as growing.
+      const rightColumn = rect.left > grid.left + grid.width / 2;
+      drag.current = {
+        x: e.clientX,
+        y: e.clientY,
+        w: rect.width,
+        h: rect.height,
+        dir: rightColumn ? -1 : 1,
+        moved: false,
+      };
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      const d = drag.current;
+      if (!d) return;
+      const dx = e.clientX - d.x;
+      const dy = e.clientY - d.y;
+      if (!d.moved && Math.hypot(dx, dy) < 6) return;
+      if (!d.moved) setResizing(true);
+      d.moved = true;
+      const size = sizeForDrag(item, d.w + d.dir * dx, d.h + dy, cell());
+      if (size !== item.size) onResize(size);
+    },
+    onPointerUp: () => {
+      if (drag.current?.moved) {
+        suppressClick.current = true;
+        window.setTimeout(() => (suppressClick.current = false), 350);
+      }
+      endDrag();
+    },
+    onPointerCancel: endDrag,
+    onLostPointerCapture: endDrag,
+    // Tap, Enter/Space and VoiceOver all land here.
+    onClick: () => {
+      if (suppressClick.current) {
+        suppressClick.current = false;
+        return;
+      }
+      onResize(nextSize(item));
+    },
+  };
+
   return (
     <div
       ref={(node) => {
+        nodeRef.current = node;
         setNodeRef(node);
         // Only the slot itself starts a keyboard drag; Enter/Space on the
         // remove and size badges must stay a click.
         setActivatorNodeRef(node);
       }}
       data-size={item.size}
-      className={cn("w-slot", isDragging && "dragging")}
+      className={cn("w-slot", isDragging && "dragging", resizing && "resizing")}
       style={{ transform: CSS.Translate.toString(transform), transition }}
+      // A fresh touch never inherits a swallow from an earlier hold that
+      // ended without a click (iOS often sends none after a long press).
+      onPointerDownCapture={() => (swallowClick.current = false)}
+      onClickCapture={(e) => {
+        if (!swallowClick.current) return;
+        swallowClick.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      {...longPressHandlers}
       {...(editing
         ? {
             ...attributes,
@@ -349,11 +484,19 @@ function Slot({
           {WIDGET_SIZES[item.id].length > 1 && (
             <button
               type="button"
-              className="ed-badge ed-size"
-              aria-label={`${name}: Größe ändern`}
-              onClick={onResize}
+              className="ed-corner"
+              aria-label={`${name}: Größe ändern, aktuell ${SIZE_NAMES[item.size]}`}
+              {...resizeHandlers}
             >
-              <Maximize2 className="h-3.5 w-3.5" strokeWidth={2.6} aria-hidden />
+              <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden>
+                <path
+                  d="M20 6v6a8 8 0 0 1-8 8H6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                />
+              </svg>
             </button>
           )}
         </>
