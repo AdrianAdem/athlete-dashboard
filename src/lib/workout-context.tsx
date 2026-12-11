@@ -73,6 +73,10 @@ interface WorkoutContextType {
   goToPrevExercise: () => void;
   /** Saves every exercise; resolves false (and keeps the workout) on failure. */
   finishWorkout: () => Promise<boolean>;
+  /** Discards the workout and deletes its saved sets; resolves false on failure. */
+  cancelWorkout: () => Promise<boolean>;
+  /** True while a cancel is deleting; the screen is locked meanwhile. */
+  cancelPending: boolean;
   closeSummary: () => void;
 }
 
@@ -166,6 +170,10 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
   // One save chain per exercise: a second save waits for the first, so a quick
   // "Weiter" followed by "Beenden" can no longer insert the same log twice.
   const saveChains = useRef(new Map<string, Promise<boolean>>());
+  // Set while a cancel runs: saves that start meanwhile must not re-create
+  // rows the cancel is about to delete.
+  const cancelling = useRef(false);
+  const [cancelPending, setCancelPending] = useState(false);
 
   useEffect(() => {
     if (!workoutActive || !startedAt) return;
@@ -405,6 +413,7 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
   const persistExercise = useCallback((exerciseId: string): Promise<boolean> => {
     const previous = saveChains.current.get(exerciseId) ?? Promise.resolve(true);
     const next = previous.then(async () => {
+      if (cancelling.current) return true;
       const ex = exercisesRef.current.find((e) => e.id === exerciseId);
       if (!ex) return true;
       const sets = completedSets(ex);
@@ -521,6 +530,41 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
     return true;
   }, [dayLabel, startedAt, skipTimer, persistExercise]);
 
+  const cancelWorkout = useCallback(async () => {
+    if (cancelling.current) return false;
+    cancelling.current = true;
+    setCancelPending(true);
+    setSaveError(null);
+    const all = exercisesRef.current;
+    // Let saves already in flight land first, or one could re-create a row
+    // after the delete; new ones are no-ops while cancelling.
+    await Promise.all(all.map((ex) => saveChains.current.get(ex.id)));
+    const ids = all.map((ex) => ex.log_id).filter(Boolean);
+    if (ids.length) {
+      const { error } = await supabase.from("training_logs").delete().in("id", ids);
+      if (error) {
+        cancelling.current = false;
+        setCancelPending(false);
+        setSaveError("Abbrechen fehlgeschlagen. Verbindung prüfen und erneut versuchen.");
+        return false;
+      }
+    }
+    cancelling.current = false;
+    setCancelPending(false);
+    skipTimer();
+    setWorkoutActive(false);
+    setExercises([]);
+    setDayLabel("");
+    setStartedAt(null);
+    saveChains.current.clear();
+    try {
+      localStorage.removeItem(storageKey());
+    } catch {
+      // Nothing to clean up if storage is unavailable.
+    }
+    return true;
+  }, [skipTimer]);
+
   const closeSummary = useCallback(() => {
     setSummary(null);
   }, []);
@@ -555,6 +599,8 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
       goToNextExercise,
       goToPrevExercise,
       finishWorkout,
+      cancelWorkout,
+      cancelPending,
       closeSummary,
     }),
     [
@@ -580,6 +626,8 @@ export function WorkoutProvider({ children }: { children: ReactNode }) {
       goToNextExercise,
       goToPrevExercise,
       finishWorkout,
+      cancelWorkout,
+      cancelPending,
       closeSummary,
     ],
   );
