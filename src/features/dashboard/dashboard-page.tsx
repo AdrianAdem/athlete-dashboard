@@ -54,6 +54,7 @@ import {
 import { useDashboardData, type DataSource } from "./use-dashboard-data";
 import { WIDGETS, type WidgetProps } from "./widgets";
 import type { WidgetColor } from "./widget-card";
+import { siApple, siGarmin } from "simple-icons";
 
 function greeting(hour: number): string {
   if (hour < 11) return "Morgen";
@@ -379,14 +380,35 @@ export function DashboardPage() {
                         onClick={() => setProvider(p.id)}
                         className="flex min-h-[72px] w-full items-center gap-4 rounded-[20px] px-2 text-left focus-visible:outline-2 focus-visible:outline-[var(--tb-active)] active:bg-ink/5 disabled:active:bg-transparent"
                       >
-                        <span
-                          className={cn(
-                            "grid h-[52px] w-[52px] flex-none place-items-center rounded-[14px] text-white",
-                            connected ? `w-${look.color} bg-[var(--rim)]` : "bg-ink/10 text-ink/50",
-                          )}
-                        >
-                          <Icon className="h-6 w-6" strokeWidth={2.2} aria-hidden />
-                        </span>
+                        {look.logo ? (
+                          // Brand logo on a white tile, like an app icon.
+                          <span
+                            className={cn(
+                              "grid h-[52px] w-[52px] flex-none place-items-center rounded-[14px] bg-white ring-1 ring-ink/10",
+                              !connected && "opacity-50",
+                            )}
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                              className={look.wordmark ? "h-[46px] w-[46px]" : "h-7 w-7"}
+                              fill={`#${look.logo.hex}`}
+                              aria-hidden="true"
+                            >
+                              <path d={look.logo.path} />
+                            </svg>
+                          </span>
+                        ) : (
+                          <span
+                            className={cn(
+                              "grid h-[52px] w-[52px] flex-none place-items-center rounded-[14px] text-white",
+                              connected
+                                ? `w-${look.color} bg-[var(--rim)]`
+                                : "bg-ink/10 text-ink/50",
+                            )}
+                          >
+                            <Icon className="h-6 w-6" strokeWidth={2.2} aria-hidden />
+                          </span>
+                        )}
                         <span className="min-w-0 flex-1">
                           <span
                             className={cn(
@@ -448,10 +470,22 @@ function WidgetView({ id, ...props }: WidgetProps & { id: WidgetId }) {
 }
 
 // Icon and tile colour per provider, borrowed from the widget palette.
-const PROVIDER_LOOK: Record<ProviderId, { icon: LucideIcon; color: WidgetColor }> = {
+// Official monochrome logos from simple-icons (CC0) where it has the brand.
+const PROVIDER_LOOK: Record<
+  ProviderId,
+  {
+    icon: LucideIcon;
+    color: WidgetColor;
+    logo?: { path: string; hex: string };
+    /** Wordmarks are wide and thin in their square viewBox; draw them larger. */
+    wordmark?: boolean;
+  }
+> = {
   app: { icon: Activity, color: "red" },
-  garmin: { icon: Watch, color: "teal" },
-  "apple-health": { icon: Heart, color: "rose" },
+  garmin: { icon: Watch, color: "teal", logo: siGarmin, wordmark: true },
+  // Apple allows the Health app icon only under its HealthKit rules, so the
+  // Apple logo stands in until the integration exists.
+  "apple-health": { icon: Heart, color: "rose", logo: siApple },
   "health-connect": { icon: HeartPulse, color: "blue" },
   oura: { icon: CircleDot, color: "slate" },
   whoop: { icon: Activity, color: "slate" },
