@@ -51,6 +51,7 @@ class DemoQuery implements PromiseLike<Result<unknown>> {
   private payload: Row[] = [];
   private sort?: { column: string; ascending: boolean };
   private max?: number;
+  private skip = 0;
   private wantsSingle = false;
   // maybeSingle: no row is a normal answer (null), not an error, as in supabase-js.
   private allowsNone = false;
@@ -123,6 +124,12 @@ class DemoQuery implements PromiseLike<Result<unknown>> {
     return this;
   }
 
+  range(from: number, to: number) {
+    this.skip = from;
+    this.max = to - from + 1;
+    return this;
+  }
+
   single() {
     this.wantsSingle = true;
     return this;
@@ -186,7 +193,7 @@ class DemoQuery implements PromiseLike<Result<unknown>> {
             return (av > bv ? 1 : -1) * (ascending ? 1 : -1);
           });
         }
-        if (this.max !== undefined) affected = affected.slice(0, this.max);
+        if (this.max !== undefined) affected = affected.slice(this.skip, this.skip + this.max);
       }
     }
 

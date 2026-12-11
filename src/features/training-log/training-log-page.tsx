@@ -3,14 +3,13 @@ import { PageHeader } from "@/components/glass/page-header";
 import {
   Play,
   ChevronLeft,
+  ChevronRight,
   Plus,
   Check,
   Trophy,
   Flame,
   X,
   SkipForward,
-  Minus,
-  Calendar,
   Trash2,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -181,87 +180,111 @@ export function TrainingLogPage() {
     );
   }
 
-  // ── Active Workout (Hevy-Style) ──
+  // ── Active Workout ──
   if (workout.workoutActive) {
     const currentEx = workout.exercises[workout.currentExIdx];
+    const isFirst = workout.currentExIdx === 0;
+    const isLast = workout.currentExIdx === workout.exercises.length - 1;
+    const clock = (sec: number) =>
+      `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+    const resting = workout.timerActive || workout.restTimer > 0;
     return (
-      <div className="flex h-[100dvh] flex-col bg-background overflow-hidden">
-        {/* Header */}
-        <div className="flex shrink-0 items-center justify-between px-4 py-3">
-          <button
-            onClick={workout.goToPrevExercise}
-            disabled={workout.currentExIdx === 0}
-            className="rounded-full bg-neutral-800 p-2 disabled:opacity-30"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <div className="text-center">
-            <span className="text-lg font-bold">{workout.currentExIdx + 1}</span>
-            <span className="text-neutral-500"> / {workout.exercises.length}</span>
+      // One page that scrolls as a whole (no scroll box inside a box), and its
+      // own background down to the bottom edge.
+      <div
+        className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-neutral-900"
+        aria-busy={workout.cancelPending || undefined}
+        // iOS does not always scroll a focused field inside a fixed scroller
+        // above the keyboard.
+        onFocus={(e) => {
+          if (e.target instanceof HTMLInputElement)
+            setTimeout(() => e.target.scrollIntoView({ block: "center" }), 300);
+        }}
+      >
+        {workout.cancelPending && (
+          <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 text-[15px] font-semibold">
+            Training wird abgebrochen …
           </div>
+        )}
+        <header className="sticky top-0 z-10 flex shrink-0 items-center justify-between bg-background px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3">
           <button
+            type="button"
+            aria-label="Training abbrechen"
             onClick={() => {
-              // One tap ends the session; a stray tap used to end it silently.
+              if (
+                window.confirm(
+                  "Training abbrechen? Die Sätze dieses Trainings werden nicht gespeichert.",
+                )
+              )
+                void workout.cancelWorkout();
+            }}
+            className="grid h-11 w-11 place-items-center rounded-full bg-ink/10"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <p className="text-[15px] font-semibold tabular-nums">
+            {workout.currentExIdx + 1}
+            <span className="text-[var(--mute)]"> / {workout.exercises.length}</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => {
               if (window.confirm("Training beenden und speichern?")) void workout.finishWorkout();
             }}
-            className="rounded-full bg-neutral-800 px-4 py-2 text-sm font-medium"
+            className="h-11 rounded-full bg-cream px-5 text-[15px] font-semibold text-on-cream"
           >
-            Finish
+            Fertig
           </button>
-        </div>
+        </header>
 
         {workout.saveError && (
-          <p role="alert" className="mx-4 rounded-lg bg-red-500/15 px-3 py-2 text-xs text-red-300">
+          <p
+            role="alert"
+            className="mx-4 mb-2 rounded-2xl bg-red-500/15 px-4 py-3 text-[13px] text-red-300"
+          >
             {workout.saveError}
           </p>
         )}
 
-        {/* Rest Timer - Large Display */}
-        <div className="flex flex-1 flex-col items-center justify-center px-4">
-          {workout.timerActive || workout.restTimer > 0 ? (
+        {/* Rest timer, or overall progress when not resting */}
+        <section className="flex shrink-0 flex-col items-center bg-background px-4 pt-6 pb-10">
+          {resting ? (
             <>
-              <p className="text-[5rem] font-bold leading-none tracking-tight tabular-nums">
-                {String(Math.floor(workout.restTimer / 60)).padStart(2, "0")}:
-                {String(workout.restTimer % 60).padStart(2, "0")}
+              <p className="text-[72px] leading-none font-bold tracking-tight tabular-nums">
+                {clock(workout.restTimer)}
               </p>
-              <p className="mt-1 text-sm text-neutral-500">
-                {String(Math.floor(workout.restDuration / 60)).padStart(2, "0")}:
-                {String(workout.restDuration % 60).padStart(2, "0")}
-              </p>
-              <div className="mt-6 flex items-center gap-8">
+              <div className="mt-6 flex items-center gap-4">
                 <button
+                  type="button"
                   onClick={() => workout.adjustTimer(-15)}
-                  className="flex flex-col items-center gap-1"
+                  className="h-11 rounded-full bg-ink/10 px-4 text-[15px] font-semibold tabular-nums"
                 >
-                  <div className="rounded-lg bg-neutral-800 p-3">
-                    <Minus className="h-4 w-4" />
-                  </div>
-                  <span className="text-xs text-neutral-500">15s</span>
+                  −15s
                 </button>
                 <button
+                  type="button"
                   onClick={workout.skipTimer}
-                  className="rounded-lg bg-neutral-800 px-6 py-3 text-sm font-medium"
+                  aria-label="Pause überspringen"
+                  className="grid h-11 w-16 place-items-center rounded-full bg-ink/10"
                 >
-                  <SkipForward className="mx-auto h-5 w-5" />
+                  <SkipForward className="h-5 w-5" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => workout.adjustTimer(15)}
-                  className="flex flex-col items-center gap-1"
+                  className="h-11 rounded-full bg-ink/10 px-4 text-[15px] font-semibold tabular-nums"
                 >
-                  <div className="rounded-lg bg-neutral-800 p-3">
-                    <Plus className="h-4 w-4" />
-                  </div>
-                  <span className="text-xs text-neutral-500">15s</span>
+                  +15s
                 </button>
               </div>
             </>
           ) : (
-            <div className="text-center">
-              <p className="text-xl font-bold text-neutral-300">{workout.dayLabel}</p>
-              <p className="text-sm text-neutral-600 mt-1">
-                {completedSetsCount} / {totalSetsCount} Sets
+            <>
+              <p className="text-[22px] font-bold">{workout.dayLabel}</p>
+              <p className="mt-1 text-[15px] text-[var(--mute)] tabular-nums">
+                {completedSetsCount} / {totalSetsCount} Sätze
               </p>
-              <div className="mt-3 h-1 w-48 rounded-full bg-neutral-800 overflow-hidden">
+              <div className="mt-4 h-1.5 w-48 overflow-hidden rounded-full bg-ink/10">
                 <div
                   className="h-full rounded-full bg-cream transition-all duration-300"
                   style={{
@@ -269,41 +292,50 @@ export function TrainingLogPage() {
                   }}
                 />
               </div>
-            </div>
+            </>
           )}
-        </div>
+        </section>
 
-        {/* Exercise Card - Bottom Sheet Style */}
         {currentEx && (
-          <div className="rounded-t-3xl bg-neutral-900 px-4 pb-4 pt-4 space-y-3 overflow-y-auto max-h-[55dvh]">
-            <div className="flex justify-center">
-              <div className="h-1 w-10 rounded-full bg-neutral-700" />
-            </div>
+          <section className="-mt-6 flex-1 rounded-t-[28px] bg-neutral-900 px-5 pt-6">
+            <h2 className="text-[24px] leading-tight font-bold">{currentEx.name}</h2>
+            <p className="mt-1 text-[15px] text-[var(--mute)]">{currentEx.muscle_group}</p>
+            {currentEx.previous_log && currentEx.previous_log.length > 0 && (
+              <p className="mt-1 text-[13px] text-[var(--mute)]">
+                Letztes Mal:{" "}
+                {currentEx.previous_log
+                  .map((p) => `${p.weight_kg.toLocaleString("de-DE")}×${p.reps}`)
+                  .join(" · ")}
+              </p>
+            )}
 
-            <div className="flex items-start justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-red-500" />
-                  <p className="font-semibold">{currentEx.name}</p>
-                </div>
-                <p className="ml-4 text-xs text-neutral-500">{currentEx.muscle_group}</p>
-                {currentEx.previous_log && (
-                  <p className="ml-4 mt-1 text-xs text-neutral-600">
-                    Vorher:{" "}
-                    {currentEx.previous_log.map((s) => `${s.weight_kg}kg ×${s.reps}`).join(", ")}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-2">
+            <div className="mt-5 grid grid-cols-[28px_1fr_1fr_48px] items-center gap-x-3 gap-y-3">
+              <span />
+              <span className="text-center text-[13px] text-[var(--mute)]">kg</span>
+              <span className="text-center text-[13px] text-[var(--mute)]">Wdh.</span>
+              <span />
               {currentEx.sets_data.map((set, setIdx) => (
-                <div key={setIdx} className="flex items-center gap-3">
+                <div key={setIdx} className="contents">
+                  <button
+                    type="button"
+                    disabled={currentEx.sets_data.length <= 1}
+                    onClick={() => {
+                      // A stray tap next to the weight field must not lose a set.
+                      if (window.confirm(`Satz ${setIdx + 1} entfernen?`))
+                        workout.removeSet(workout.currentExIdx, setIdx);
+                    }}
+                    aria-label={`Satz ${setIdx + 1} entfernen`}
+                    className="text-center text-[15px] font-semibold text-[var(--mute)] tabular-nums"
+                  >
+                    {setIdx + 1}
+                  </button>
                   <Input
                     type="number"
+                    inputMode="decimal"
                     step="0.5"
                     placeholder="0"
-                    className="w-20 bg-neutral-800 border-none text-center"
+                    aria-label={`Satz ${setIdx + 1} Gewicht`}
+                    className="h-12 rounded-2xl border-none bg-ink/10 text-center text-[17px] font-semibold"
                     value={set.weight_kg || ""}
                     onChange={(e) =>
                       workout.updateSet(
@@ -314,11 +346,12 @@ export function TrainingLogPage() {
                       )
                     }
                   />
-                  <span className="text-xs text-neutral-500">Kg</span>
                   <Input
                     type="number"
+                    inputMode="numeric"
                     placeholder="0"
-                    className="w-16 bg-neutral-800 border-none text-center"
+                    aria-label={`Satz ${setIdx + 1} Wiederholungen`}
+                    className="h-12 rounded-2xl border-none bg-ink/10 text-center text-[17px] font-semibold"
                     value={set.reps || ""}
                     onChange={(e) =>
                       workout.updateSet(
@@ -329,40 +362,31 @@ export function TrainingLogPage() {
                       )
                     }
                   />
-                  <span className="text-xs text-neutral-500">reps</span>
-                  <div className="ml-auto flex items-center gap-2">
-                    {currentEx.sets_data.length > 1 && (
-                      <button
-                        onClick={() => workout.removeSet(workout.currentExIdx, setIdx)}
-                        className="rounded p-1 text-neutral-600 active:text-red-400"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    )}
-                    <button
-                      onClick={() => workout.toggleSetComplete(workout.currentExIdx, setIdx)}
-                      aria-label={`Satz ${setIdx + 1} ${set.completed ? "offen" : "erledigt"}`}
-                      className={`flex h-8 w-8 items-center justify-center rounded-md border-2 transition-all ${
-                        set.completed
-                          ? "border-cream bg-cream"
-                          : "border-neutral-600 bg-transparent"
-                      }`}
-                    >
-                      {set.completed && <Check className="h-4 w-4 text-on-cream" />}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => workout.toggleSetComplete(workout.currentExIdx, setIdx)}
+                    aria-label={`Satz ${setIdx + 1} ${set.completed ? "offen" : "erledigt"}`}
+                    aria-pressed={set.completed}
+                    className={`grid h-12 w-12 place-items-center rounded-2xl transition-colors ${
+                      set.completed ? "bg-cream text-on-cream" : "bg-ink/10 text-ink/40"
+                    }`}
+                  >
+                    <Check className="h-5 w-5" strokeWidth={2.5} />
+                  </button>
                 </div>
               ))}
             </div>
 
-            <div className="flex items-center gap-3 pt-1">
+            <div className="mt-4 flex gap-3">
               <button
+                type="button"
                 onClick={() => workout.addSet(workout.currentExIdx)}
-                className="flex items-center gap-1 rounded-lg bg-neutral-800 px-3 py-2 text-xs text-neutral-400 active:scale-[0.97]"
+                className="flex h-11 items-center gap-1.5 rounded-full bg-ink/10 px-4 text-[15px] font-semibold"
               >
-                <Plus className="h-3 w-3" /> Set
+                <Plus className="h-4 w-4" /> Satz
               </button>
               <button
+                type="button"
                 onClick={() => {
                   const input = prompt("Pausenzeit (Sekunden):", String(workout.restDuration));
                   // "abc" became NaN, which made the rest timer count forever.
@@ -371,43 +395,77 @@ export function TrainingLogPage() {
                     workout.setRestDuration(Math.min(3600, Math.round(seconds)));
                   }
                 }}
-                className="flex items-center gap-1 rounded-lg bg-neutral-800 px-3 py-2 text-xs text-neutral-400 active:scale-[0.97]"
+                aria-label={`Pausenzeit ${clock(workout.restDuration)} ändern`}
+                className="h-11 rounded-full bg-ink/10 px-4 text-[15px] font-semibold tabular-nums"
               >
-                {String(Math.floor(workout.restDuration / 60)).padStart(2, "0")}:
-                {String(workout.restDuration % 60).padStart(2, "0")}
+                Pause {clock(workout.restDuration)}
               </button>
-              {workout.currentExIdx < workout.exercises.length - 1 && (
-                <button
-                  onClick={workout.goToNextExercise}
-                  className="ml-auto rounded-lg bg-cream px-4 py-2 text-xs font-semibold text-on-cream active:scale-[0.97]"
-                >
-                  Nächste Übung →
-                </button>
-              )}
             </div>
-          </div>
+            <p className="mt-3 text-[13px] text-[var(--mute)]">
+              Satznummer antippen, um einen Satz zu entfernen.
+            </p>
+            <div className="h-28" aria-hidden />
+          </section>
         )}
+
+        {/* Previous / next side by side at the thumb */}
+        <nav
+          aria-label="Übungen"
+          className="sticky bottom-0 mt-auto flex shrink-0 gap-3 bg-neutral-900 px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]"
+        >
+          <button
+            type="button"
+            onClick={workout.goToPrevExercise}
+            disabled={isFirst}
+            className="flex h-14 flex-1 items-center justify-center gap-1 rounded-full bg-ink/10 text-[17px] font-semibold disabled:opacity-30"
+          >
+            <ChevronLeft className="h-5 w-5" /> Zurück
+          </button>
+          {isLast ? (
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm("Training beenden und speichern?")) void workout.finishWorkout();
+              }}
+              className="flex h-14 flex-[2] items-center justify-center gap-1 rounded-full bg-cream text-[17px] font-semibold text-on-cream"
+            >
+              <Check className="h-5 w-5" /> Training beenden
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={workout.goToNextExercise}
+              className="flex h-14 flex-[2] items-center justify-center gap-1 rounded-full bg-cream text-[17px] font-semibold text-on-cream"
+            >
+              Nächste Übung <ChevronRight className="h-5 w-5" />
+            </button>
+          )}
+        </nav>
       </div>
     );
   }
 
   // ── Day Selection ──
   return (
-    <div className="space-y-4 p-4">
-      <PageHeader className="-mx-4 -mt-4 pb-1" back="/sport" kicker="Loggen" title="Training" />
+    <div className="px-4 pb-6">
+      <PageHeader className="-mx-4 pb-2" back="/sport" kicker="Loggen" title="Training" />
       {availableDays.length === 0 ? (
-        <div className="surface py-8 text-center text-neutral-500">
+        <p className="py-12 text-center text-[15px] text-[var(--mute)]">
           Kein aktiver Trainingsplan. Erstelle zuerst einen Plan.
-        </div>
+        </p>
       ) : (
-        <div className="surface p-4 space-y-4">
-          <p className="text-sm text-neutral-500">Wähle den Trainingstag:</p>
-          <div className="flex flex-wrap gap-2">
+        <section aria-labelledby="day-heading">
+          <h2 id="day-heading" className="text-[15px] text-[var(--mute)]">
+            Welcher Tag?
+          </h2>
+          <div className="mt-3 flex flex-col gap-2">
             {availableDays.map((d) => (
               <button
                 key={d}
-                className={`rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-                  selectedDay === d ? "bg-cream text-on-cream" : "bg-neutral-800 text-neutral-400"
+                type="button"
+                aria-pressed={selectedDay === d}
+                className={`h-14 rounded-[20px] px-5 text-left text-[17px] font-semibold transition-colors ${
+                  selectedDay === d ? "bg-cream text-on-cream" : "bg-ink/10"
                 }`}
                 onClick={() => setSelectedDay(d)}
               >
@@ -416,53 +474,57 @@ export function TrainingLogPage() {
             ))}
           </div>
           <button
+            type="button"
             onClick={handleStartWorkout}
             disabled={!selectedDay}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-cream py-3 text-sm font-semibold text-on-cream transition-all disabled:opacity-30 active:scale-[0.98]"
+            className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-cream text-[17px] font-semibold text-on-cream disabled:opacity-30"
           >
-            <Play className="h-4 w-4" /> Workout starten
+            <Play className="h-5 w-5" /> Training starten
           </button>
-        </div>
+        </section>
       )}
 
-      {/* Workout History */}
       {history.length > 0 && (
-        <div className="space-y-3">
-          <h2 className="text-sm font-medium text-neutral-400">Letzte Workouts</h2>
+        <section aria-labelledby="history-heading" className="mt-10">
+          <h2 id="history-heading" className="text-[22px] font-bold">
+            Letzte Trainings
+          </h2>
           {history.map((day) => (
-            <div key={day.date} className="surface p-4 space-y-2">
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <Calendar className="h-4 w-4 text-neutral-500" />
+            <div key={day.date} className="mt-6">
+              <h3 className="text-[15px] font-semibold text-[var(--mute)]">
                 {new Date(day.date + "T00:00:00").toLocaleDateString("de-DE", {
-                  weekday: "short",
+                  weekday: "long",
                   day: "numeric",
-                  month: "short",
+                  month: "long",
                 })}
-              </div>
-              {day.exercises.map((ex) => (
-                <div key={ex.id} className="ml-6 flex items-center gap-2 text-xs text-neutral-400">
-                  <div className="flex-1">
-                    <span className="text-neutral-300">{ex.name}</span>
-                    {" — "}
-                    {ex.sets.map((s, j) => (
-                      <span key={j}>
-                        {s.weight_kg}kg×{s.reps}
-                        {j < ex.sets.length - 1 ? ", " : ""}
-                      </span>
-                    ))}
-                  </div>
-                  <button
-                    onClick={() => deleteLog(ex.id, ex.name)}
-                    aria-label={`${ex.name} löschen`}
-                    className="-m-2 shrink-0 p-2 text-neutral-700 hover:text-red-500"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              ))}
+              </h3>
+              <ul className="mt-2 divide-y divide-ink/10">
+                {day.exercises.map((ex) => {
+                  const top = Math.max(0, ...ex.sets.map((st) => st.weight_kg));
+                  return (
+                    <li key={ex.id} className="flex min-h-[60px] items-center gap-3 py-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[17px] font-semibold">{ex.name}</p>
+                        <p className="text-[13px] text-[var(--mute)]">
+                          {ex.sets.length} {ex.sets.length === 1 ? "Satz" : "Sätze"}
+                          {top > 0 && ` · bis ${top} kg`}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => deleteLog(ex.id, ex.name)}
+                        aria-label={`${ex.name} löschen`}
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink/30 active:text-red-400"
+                      >
+                        <Trash2 className="h-[18px] w-[18px]" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           ))}
-        </div>
+        </section>
       )}
     </div>
   );
