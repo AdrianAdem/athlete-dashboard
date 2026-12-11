@@ -610,6 +610,13 @@
   grid-column: span 2;
   grid-row: span 2;
 }
+/* Widget gallery: same cell height as the home grid, labels below. */
+.w-preview {
+  height: calc((100cqw - 12px) / 2 / 0.88);
+}
+.w-preview--l {
+  height: calc((100cqw - 12px) / 0.88 + 12px);
+}
 .editing .w-slot {
   animation: wiggle 1.1s ease-in-out infinite;
   -webkit-touch-callout: none;
