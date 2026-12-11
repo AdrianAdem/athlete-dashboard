@@ -11,6 +11,8 @@ import {
   nextSize,
   normalizeLayout,
   sizeForDrag,
+  WIDGET_PROVIDERS,
+  WIDGET_SIZES,
 } from "./dashboard-layout";
 
 describe("normalizeLayout", () => {
@@ -99,5 +101,12 @@ describe("sizeForDrag", () => {
     expect(sizeForDrag({ id: "wasser", size: "m" }, 200, 190, cell)).toBe("s");
     // a large widget pulled into one cell becomes small
     expect(sizeForDrag({ id: "kalorien", size: "l" }, 160, 180, cell)).toBe("s");
+  });
+});
+
+describe("WIDGET_PROVIDERS", () => {
+  it("lists every widget under exactly one provider", () => {
+    const listed = WIDGET_PROVIDERS.flatMap((p) => [...p.widgets]);
+    expect([...listed].sort()).toEqual(Object.keys(WIDGET_SIZES).sort());
   });
 });
