@@ -1,5 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Minus, Plus, SlidersHorizontal } from "lucide-react";
+import {
+  Activity,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CircleDot,
+  Heart,
+  HeartPulse,
+  Minus,
+  Plus,
+  SlidersHorizontal,
+  Watch,
+  type LucideIcon,
+} from "lucide-react";
 import {
   DndContext,
   KeyboardSensor,
@@ -25,6 +38,7 @@ import { GlassButton } from "@/components/glass/glass-button";
 import { Description as DialogDescription } from "@radix-ui/react-dialog";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
+  WIDGET_PROVIDERS,
   WIDGET_SIZES,
   hiddenWidgets,
   loadLayout,
@@ -33,11 +47,13 @@ import {
   normalizeLayout,
   saveLayout,
   type LayoutItem,
+  type ProviderId,
   type WidgetSize,
   type WidgetId,
 } from "@/lib/dashboard-layout";
 import { useDashboardData, type DataSource } from "./use-dashboard-data";
 import { WIDGETS, type WidgetProps } from "./widgets";
+import type { WidgetColor } from "./widget-card";
 
 function greeting(hour: number): string {
   if (hour < 11) return "Morgen";
@@ -51,6 +67,25 @@ export function DashboardPage() {
   const [layoutFailed, setLayoutFailed] = useState(false);
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
+  // The add sheet starts on the provider list; picking one shows its widgets.
+  const [provider, setProvider] = useState<ProviderId | null>(null);
+  // Reset when opening, not closing: the sheet still slides out for 300ms
+  // and would visibly jump back to the list.
+  const openAdd = (open: boolean) => {
+    if (open) setProvider(null);
+    setAdding(open);
+  };
+  // Switching level removes the focused button; move focus to where a
+  // VoiceOver user expects it (the back button, or the provider they left).
+  const backRef = useRef<HTMLButtonElement>(null);
+  const providerRows = useRef<Partial<Record<ProviderId, HTMLButtonElement | null>>>({});
+  const lastProvider = useRef<ProviderId | null>(null);
+  useEffect(() => {
+    if (!adding) return;
+    if (provider) backRef.current?.focus();
+    else if (lastProvider.current) providerRows.current[lastProvider.current]?.focus();
+    lastProvider.current = provider;
+  }, [adding, provider]);
   const [saveError, setSaveError] = useState(false);
   const [saving, setSaving] = useState(false);
   const saved = useRef<LayoutItem[]>([]);
@@ -130,6 +165,10 @@ export function DashboardPage() {
   };
   const name = data.name;
   const hidden = layout ? hiddenWidgets(layout) : [];
+  const picked = WIDGET_PROVIDERS.find((p) => p.id === provider);
+  const shownInSheet = picked
+    ? hidden.filter((id) => (picked.widgets as readonly WidgetId[]).includes(id))
+    : [];
 
   return (
     <div className={cn("pb-6", editing && "editing")}>
@@ -171,7 +210,7 @@ export function DashboardPage() {
               <GlassButton
                 aria-label="Widget hinzufügen"
                 disabled={!layout || layoutFailed || saving || hidden.length === 0}
-                onClick={() => setAdding(true)}
+                onClick={() => openAdd(true)}
               >
                 <Plus className="h-[22px] w-[22px]" strokeWidth={2.2} aria-hidden />
               </GlassButton>
@@ -224,7 +263,7 @@ export function DashboardPage() {
               {editing && (
                 <button
                   type="button"
-                  onClick={() => setAdding(true)}
+                  onClick={() => openAdd(true)}
                   disabled={hidden.length === 0}
                   className="mt-3 w-full flex h-[72px] items-center justify-center gap-2 rounded-[30px] border-[1.5px] border-dashed border-ink/30 text-[15px] font-semibold text-[var(--mute)] disabled:opacity-40"
                 >
@@ -246,54 +285,137 @@ export function DashboardPage() {
         </DndContext>
       )}
 
-      <Dialog open={adding} onOpenChange={setAdding}>
+      <Dialog open={adding} onOpenChange={openAdd}>
         {/* Full-width sheet with the home grid's own side padding, so the
             previews are exactly as wide as on the home screen (on phones). */}
         <DialogContent className="max-h-[90dvh] gap-3 rounded-t-[38px] px-4 sm:max-w-[430px]">
-          <DialogTitle className="px-2">Widget hinzufügen</DialogTitle>
-          <DialogDescription className="px-2 text-[13px] text-[var(--mute)]">
-            Antippen fügt es unten auf der Startseite an.
-          </DialogDescription>
-          <div className="@container">
-            <ul className="grid grid-flow-row-dense grid-cols-2 gap-x-3 gap-y-5 pt-2">
-              {hidden.map((id: WidgetId) => {
-                const size = WIDGET_SIZES[id][0];
-                const [title, source] = WIDGETS[id].name.split(/ \((.*)\)$/);
-                return (
-                  <li key={id} className={cn("relative", size !== "s" && "col-span-2")}>
-                    {/* Live preview with today's data; inert so its links and
-                        buttons can't be reached, the button below covers it. */}
-                    <div inert aria-hidden="true" className={cn("w-preview", `w-preview--${size}`)}>
-                      <WidgetView id={id} {...props} editing={false} size={size} />
-                    </div>
-                    <p
-                      aria-hidden="true"
-                      className="mt-2 text-center text-[15px] leading-tight font-bold"
-                    >
-                      {title}
-                    </p>
-                    <p aria-hidden="true" className="text-center text-[13px] text-[var(--mute)]">
-                      {source ? `${source} · ${SIZE_NAMES[size]}` : SIZE_NAMES[size]}
-                    </p>
-                    <button
-                      type="button"
-                      aria-label={`${WIDGETS[id].name} hinzufügen`}
-                      className="absolute inset-0 rounded-[30px] focus-visible:outline-2 focus-visible:outline-[var(--tb-active)]"
-                      onClick={() => {
-                        if (!layout) return;
-                        const next = [...layout, { id, size }];
-                        setAdding(false);
-                        // In edit mode "Fertig" saves; the header "+" saves right away,
-                        // or leaving the page would silently drop the new widget.
-                        if (editing) setLayout(next);
-                        else void persist(next);
-                      }}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          {picked ? (
+            <>
+              <button
+                ref={backRef}
+                type="button"
+                aria-label="Zurück zu Anbietern"
+                onClick={() => setProvider(null)}
+                className="-mt-2 -ml-1 flex h-11 items-center gap-0.5 self-start justify-self-start rounded-full pr-3 text-[15px] font-semibold text-[var(--tb-active)] focus-visible:outline-2 focus-visible:outline-[var(--tb-active)]"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden />
+                Anbieter
+              </button>
+              <DialogTitle className="px-2">{picked.name}</DialogTitle>
+              <DialogDescription className="px-2 text-[13px] text-[var(--mute)]">
+                {shownInSheet.length
+                  ? "Antippen fügt es unten auf der Startseite an."
+                  : "Alle Widgets dieses Anbieters sind schon auf der Startseite."}
+              </DialogDescription>
+              <div className="@container">
+                <ul className="grid grid-flow-row-dense grid-cols-2 gap-x-3 gap-y-5 pt-2">
+                  {shownInSheet.map((id: WidgetId) => {
+                    const size = WIDGET_SIZES[id][0];
+                    // The provider is the sheet title already; drop "(Garmin)".
+                    const [title] = WIDGETS[id].name.split(/ \((.*)\)$/);
+                    return (
+                      <li key={id} className={cn("relative", size !== "s" && "col-span-2")}>
+                        {/* Live preview with today's data; inert so its links and
+                          buttons can't be reached, the button below covers it. */}
+                        <div
+                          inert
+                          aria-hidden="true"
+                          className={cn("w-preview", `w-preview--${size}`)}
+                        >
+                          <WidgetView id={id} {...props} editing={false} size={size} />
+                        </div>
+                        <p
+                          aria-hidden="true"
+                          className="mt-2 text-center text-[15px] leading-tight font-bold"
+                        >
+                          {title}
+                        </p>
+                        <p
+                          aria-hidden="true"
+                          className="text-center text-[13px] text-[var(--mute)]"
+                        >
+                          {SIZE_NAMES[size]}
+                        </p>
+                        <button
+                          type="button"
+                          aria-label={`${WIDGETS[id].name} hinzufügen`}
+                          className="absolute inset-0 rounded-[30px] focus-visible:outline-2 focus-visible:outline-[var(--tb-active)]"
+                          onClick={() => {
+                            if (!layout) return;
+                            const next = [...layout, { id, size }];
+                            openAdd(false);
+                            // In edit mode "Fertig" saves; the header "+" saves right away,
+                            // or leaving the page would silently drop the new widget.
+                            if (editing) setLayout(next);
+                            else void persist(next);
+                          }}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </>
+          ) : (
+            <>
+              <DialogTitle className="px-2">Widget hinzufügen</DialogTitle>
+              <DialogDescription className="px-2 text-[13px] text-[var(--mute)]">
+                Woher sollen die Daten kommen?
+              </DialogDescription>
+              <ul className="flex flex-col">
+                {WIDGET_PROVIDERS.map((p) => {
+                  const look = PROVIDER_LOOK[p.id];
+                  const open = p.widgets.filter((id) => hidden.includes(id)).length;
+                  const connected = p.widgets.length > 0;
+                  const Icon = look.icon;
+                  return (
+                    <li key={p.id}>
+                      <button
+                        ref={(el) => {
+                          providerRows.current[p.id] = el;
+                        }}
+                        type="button"
+                        disabled={!connected}
+                        onClick={() => setProvider(p.id)}
+                        className="flex min-h-[72px] w-full items-center gap-4 rounded-[20px] px-2 text-left focus-visible:outline-2 focus-visible:outline-[var(--tb-active)] active:bg-ink/5 disabled:active:bg-transparent"
+                      >
+                        <span
+                          className={cn(
+                            "grid h-[52px] w-[52px] flex-none place-items-center rounded-[14px] text-white",
+                            connected ? `w-${look.color} bg-[var(--rim)]` : "bg-ink/10 text-ink/50",
+                          )}
+                        >
+                          <Icon className="h-6 w-6" strokeWidth={2.2} aria-hidden />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span
+                            className={cn(
+                              "block text-[17px] leading-tight font-bold",
+                              !connected && "text-ink/55",
+                            )}
+                          >
+                            {p.name}
+                          </span>
+                          <span className="block text-[13px] text-[var(--mute)]">
+                            {!connected
+                              ? "Noch nicht verbunden"
+                              : open === 0
+                                ? "Alle Widgets sind da"
+                                : open === 1
+                                  ? "1 Widget verfügbar"
+                                  : `${open} Widgets verfügbar`}
+                          </span>
+                        </span>
+                        {connected && (
+                          <ChevronRight className="h-5 w-5 flex-none text-ink/40" aria-hidden />
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </div>
@@ -324,6 +446,17 @@ function WidgetView({ id, ...props }: WidgetProps & { id: WidgetId }) {
   const Component = WIDGETS[id].Component;
   return <Component {...props} />;
 }
+
+// Icon and tile colour per provider, borrowed from the widget palette.
+const PROVIDER_LOOK: Record<ProviderId, { icon: LucideIcon; color: WidgetColor }> = {
+  app: { icon: Activity, color: "red" },
+  garmin: { icon: Watch, color: "teal" },
+  "apple-health": { icon: Heart, color: "rose" },
+  "health-connect": { icon: HeartPulse, color: "blue" },
+  oura: { icon: CircleDot, color: "slate" },
+  whoop: { icon: Activity, color: "slate" },
+  polar: { icon: Watch, color: "slate" },
+};
 
 const SIZE_NAMES: Record<WidgetSize, string> = { s: "Klein", m: "Mittel", l: "Groß" };
 

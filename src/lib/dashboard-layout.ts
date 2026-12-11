@@ -25,6 +25,30 @@ export const WIDGET_SIZES = {
 
 export type WidgetId = keyof typeof WIDGET_SIZES;
 
+/**
+ * Where a widget's data comes from. The add sheet lists providers first, so
+ * someone without a Garmin watch never has to scroll past Garmin widgets.
+ * A provider with no widgets yet has no integration and is shown as such.
+ */
+export const WIDGET_PROVIDERS = [
+  {
+    id: "app",
+    name: "Athlete Dashboard",
+    widgets: ["kalorien", "wasser", "gewicht", "training", "routinen", "todos", "schnellzugriff"],
+  },
+  {
+    id: "garmin",
+    name: "Garmin",
+    widgets: ["erholung", "ruhepuls", "hrv", "schlaf", "stress", "schritte"],
+  },
+  { id: "apple-health", name: "Apple Health", widgets: [] },
+  { id: "health-connect", name: "Health Connect", widgets: [] },
+  { id: "oura", name: "Oura", widgets: [] },
+  { id: "whoop", name: "Whoop", widgets: [] },
+  { id: "polar", name: "Polar", widgets: [] },
+] as const satisfies readonly { id: string; name: string; widgets: readonly WidgetId[] }[];
+export type ProviderId = (typeof WIDGET_PROVIDERS)[number]["id"];
+
 export interface LayoutItem {
   id: WidgetId;
   size: WidgetSize;
