@@ -89,3 +89,38 @@ export async function saveLayout(layout: LayoutItem[]): Promise<void> {
     .upsert({ user_id: uid(), widgets: layout }, { onConflict: "user_id" });
   if (error) throw new Error(error.message);
 }
+
+/** Grid cells per size, iOS style: small 1x1, medium 2x1, large 2x2. */
+const CELLS: Record<WidgetSize, { cols: number; rows: number }> = {
+  s: { cols: 1, rows: 1 },
+  m: { cols: 2, rows: 1 },
+  l: { cols: 2, rows: 2 },
+};
+
+/**
+ * The allowed size whose box is closest to where the user dragged the corner.
+ * `w`/`h` are the dragged box, `cell` the width and height of one grid cell.
+ */
+export function sizeForDrag(
+  item: LayoutItem,
+  w: number,
+  h: number,
+  cell: { w: number; h: number; gap: number },
+): WidgetSize {
+  const box = (s: WidgetSize) => ({
+    w: CELLS[s].cols * cell.w + (CELLS[s].cols - 1) * cell.gap,
+    h: CELLS[s].rows * cell.h + (CELLS[s].rows - 1) * cell.gap,
+  });
+  const allowed: readonly WidgetSize[] = WIDGET_SIZES[item.id];
+  let best = item.size;
+  let bestDist = Infinity;
+  for (const s of allowed) {
+    const b = box(s);
+    const d = Math.hypot(b.w - w, b.h - h);
+    if (d < bestDist) {
+      bestDist = d;
+      best = s;
+    }
+  }
+  return best;
+}

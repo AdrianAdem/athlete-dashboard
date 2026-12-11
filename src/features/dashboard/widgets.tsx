@@ -216,7 +216,8 @@ function Routinen({ editing, data, state, reload }: WidgetProps) {
 
 function Todos({ size, editing, data, state, reload, toggleTodo, todoError }: WidgetProps) {
   const todos = data.todos;
-  const shown = todos.slice(0, size === "l" ? 6 : 3);
+  // A medium row is ~160-220px tall depending on the phone; two rows fit everywhere.
+  const shown = todos.slice(0, size === "l" ? 6 : 2);
   const doneCount = todos.filter((t) => t.completed).length;
   return (
     <WidgetCard
