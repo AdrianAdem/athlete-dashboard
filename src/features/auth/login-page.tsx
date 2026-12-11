@@ -1,17 +1,16 @@
 import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { ArrowLeft, MailCheck } from "lucide-react";
 import { isNative } from "@/lib/platform";
 import { LegalLinks } from "@/features/legal/legal-layout";
 import type { FormEvent } from "react";
 import { useAuth } from "@/lib/auth";
 import type { OAuthProvider } from "@/lib/auth";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { GlassButton } from "@/components/glass/glass-button";
+import { AppleLogo, GoogleLogo } from "./brand-marks";
+import { AuthShell } from "./auth-shell";
 
 type Mode = "signin" | "signup" | "reset";
-
-// Apple login needs the Apple Developer account (Services ID + key) configured
-// in Supabase. Until then the button stays hidden instead of failing on tap.
-const APPLE_ENABLED = import.meta.env.VITE_APPLE_LOGIN === "1";
 
 const TITLES: Record<Mode, string> = {
   signin: "Anmelden",
@@ -19,19 +18,57 @@ const TITLES: Record<Mode, string> = {
   reset: "Passwort zurücksetzen",
 };
 
+// Two lines in the dashboard greeting style.
+const HEADLINES: Record<Mode, [string, string]> = {
+  signin: ["Willkommen", "zurück"],
+  signup: ["Konto", "erstellen"],
+  reset: ["Passwort", "vergessen"],
+};
+
+const field =
+  "glass-field h-[52px] w-full px-[18px] text-[16px] text-ink placeholder:text-[var(--mute)]";
+const solid =
+  "flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full text-[16px] font-semibold transition-[scale] active:scale-[0.98] disabled:opacity-60";
+
+const SIGNUP_PATH = "/registrieren";
+
 export function LoginPage() {
   const { signIn, signUp, signInWithProvider, sendPasswordReset, authError } = useAuth();
-  const [mode, setMode] = useState<Mode>("signin");
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Sign-up has its own URL so the browser back button and shared links work.
+  const onSignup = location.pathname === SIGNUP_PATH;
+  const [reset, setReset] = useState(false);
+  const mode: Mode = onSignup ? "signup" : reset ? "reset" : "signin";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  // Set after sign-up when Supabase wants the address confirmed first.
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
-  const switchMode = (next: Mode) => {
-    setMode(next);
+  // Browser back/forward changes the page without go(): drop the old page's
+  // messages during render (React's "adjust state on prop change" pattern).
+  const [shownPath, setShownPath] = useState(location.pathname);
+  if (shownPath !== location.pathname) {
+    setShownPath(location.pathname);
     setError(null);
     setInfo(null);
+    setSentTo(null);
+  }
+
+  const go = (next: Mode) => {
+    setError(null);
+    setInfo(null);
+    setSentTo(null);
+    setReset(next === "reset");
+    if (next === "signup" && !onSignup) navigate(SIGNUP_PATH);
+    // Step back when we came from inside the app, so history keeps no dead entry.
+    else if (next !== "signup" && onSignup) {
+      if (location.key !== "default") navigate(-1);
+      else navigate("/", { replace: true });
+    }
   };
 
   const submit = async (e: FormEvent) => {
@@ -55,11 +92,7 @@ export function LoginPage() {
         mode === "signin"
           ? await signIn(email.trim(), password)
           : await signUp(email.trim(), password);
-      if (err === "confirm")
-        setInfo(
-          "Bestätigungsmail gesendet. Link öffnen, dann anmelden." +
-            (isNative ? " Öffne den Link auf diesem Gerät." : ""),
-        );
+      if (err === "confirm") setSentTo(email.trim());
       else if (err) setError(err);
     } finally {
       setBusy(false);
@@ -67,88 +100,172 @@ export function LoginPage() {
   };
 
   const oauth = async (provider: OAuthProvider) => {
+    // A second tap would start a second PKCE flow and break the first one.
+    if (busy) return;
+    setBusy(true);
     setError(null);
-    const err = await signInWithProvider(provider);
-    if (err) setError(err);
+    try {
+      const err = await signInWithProvider(provider);
+      if (err) setError(err);
+    } finally {
+      setBusy(false);
+    }
   };
 
+  if (sentTo) {
+    return (
+      <AuthShell>
+        <div className="mt-[19vh]">
+          <MailCheck className="mb-5 h-9 w-9 text-[#ffb347]" strokeWidth={1.75} aria-hidden />
+          <h1 className="text-[40px] leading-[0.95] font-black tracking-[-0.03em] [font-stretch:125%]">
+            Postfach
+            <br />
+            prüfen
+          </h1>
+          <p className="mt-4 text-[16px] leading-snug text-ink/80">
+            Wir haben einen Link an <span className="font-semibold text-ink">{sentTo}</span>{" "}
+            geschickt. Öffne ihn{isNative ? " auf diesem Gerät" : ""}, dann bist du angemeldet.
+          </p>
+        </div>
+        <div className="mt-auto pt-5">
+          <button
+            type="button"
+            className={`${solid} bg-cream text-on-cream`}
+            onClick={() => go("signin")}
+          >
+            Zur Anmeldung
+          </button>
+        </div>
+      </AuthShell>
+    );
+  }
+
+  const [line1, line2] = HEADLINES[mode];
+  const verb = mode === "signup" ? "registrieren" : "anmelden";
+
   return (
-    <div className="flex min-h-screen items-center justify-center px-6">
-      <div className="w-full max-w-sm space-y-5">
-        <h1 className="text-xl font-bold">{TITLES[mode]}</h1>
+    <AuthShell>
+      {mode !== "signin" && (
+        <div className="absolute top-0 left-0">
+          <button
+            type="button"
+            aria-label="Zurück zur Anmeldung"
+            className="glass-btn w-11"
+            onClick={() => go("signin")}
+          >
+            <ArrowLeft className="h-5 w-5" aria-hidden />
+          </button>
+        </div>
+      )}
+      <div className="mt-[19vh] mb-6">
+        <p className="mb-2 text-[13px] font-semibold tracking-[0.08em] text-[var(--mute)] uppercase">
+          Athlete
+        </p>
+        <h1 className="text-[40px] leading-[0.95] font-black tracking-[-0.03em] [font-stretch:125%]">
+          {line1}
+          <br />
+          {line2}
+        </h1>
+      </div>
 
-        <form onSubmit={submit} className="space-y-3">
-          <Input
-            type="email"
-            autoComplete="email"
-            placeholder="E-Mail"
-            aria-label="E-Mail"
+      <form onSubmit={submit} className="space-y-3">
+        <input
+          className={field}
+          type="email"
+          autoComplete="email"
+          placeholder="E-Mail"
+          aria-label="E-Mail"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        {mode !== "reset" && (
+          <input
+            className={field}
+            type="password"
+            autoComplete={mode === "signin" ? "current-password" : "new-password"}
+            placeholder={mode === "signup" ? "Passwort (min. 8 Zeichen)" : "Passwort"}
+            aria-label="Passwort"
             required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            minLength={8}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
           />
-          {mode !== "reset" && (
-            <Input
-              type="password"
-              autoComplete={mode === "signin" ? "current-password" : "new-password"}
-              placeholder="Passwort"
-              aria-label="Passwort"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          )}
-          <Button type="submit" className="w-full" disabled={busy}>
-            {busy ? "Bitte warten..." : TITLES[mode]}
-          </Button>
-        </form>
-
-        {(error ?? authError) && (
-          <p role="alert" className="text-sm text-red-400">
-            {error ?? authError}
-          </p>
         )}
-        {info && (
-          <p role="status" className="text-sm text-green-400">
-            {info}
-          </p>
-        )}
+        <button type="submit" className={`${solid} bg-cream text-on-cream`} disabled={busy}>
+          {busy ? "Bitte warten..." : TITLES[mode]}
+        </button>
+      </form>
 
-        {mode !== "reset" && (
-          <div className="space-y-2">
-            <Button variant="outline" className="w-full" onClick={() => void oauth("google")}>
-              Mit Google fortfahren
-            </Button>
-            {APPLE_ENABLED && (
-              <Button variant="outline" className="w-full" onClick={() => void oauth("apple")}>
-                Mit Apple fortfahren
-              </Button>
-            )}
+      {(error ?? authError) && (
+        <p role="alert" className="mt-3 text-[13px] font-semibold text-red-300">
+          {error ?? authError}
+        </p>
+      )}
+      {info && (
+        <p role="status" className="mt-3 text-[13px] font-semibold text-green-300">
+          {info}
+        </p>
+      )}
+
+      {mode !== "reset" && (
+        <>
+          <div className="my-4 flex items-center gap-3 text-[13px] text-[var(--mute)]">
+            <span className="h-px flex-1 bg-ink/15" />
+            oder
+            <span className="h-px flex-1 bg-ink/15" />
           </div>
-        )}
-
-        {mode !== "reset" && (
-          <p className="text-[11px] text-neutral-500">
-            Nach der Anmeldung bestätigst du die Einwilligung zur Verarbeitung deiner
-            Gesundheitsdaten.
+          <div className="space-y-3">
+            {/* Apple HIG: on dark backgrounds the white style, black logo. */}
+            <button
+              type="button"
+              className={`${solid} bg-cream font-[system-ui] text-on-cream`}
+              disabled={busy}
+              onClick={() => void oauth("apple")}
+            >
+              <AppleLogo className="h-[19px] w-[19px] -translate-y-px" />
+              Mit Apple {verb}
+            </button>
+            <GlassButton
+              className="h-[52px] w-full text-[16px] disabled:opacity-60"
+              disabled={busy}
+              onClick={() => void oauth("google")}
+            >
+              <GoogleLogo className="h-[19px] w-[19px]" />
+              Mit Google {verb}
+            </GlassButton>
+          </div>
+          <p className="mt-4 text-[12px] leading-snug text-[var(--mute)]">
+            {mode === "signup" ? "Nach der Registrierung" : "Nach der Anmeldung"} bestätigst du die
+            Einwilligung zur Verarbeitung deiner Gesundheitsdaten.
           </p>
-        )}
+        </>
+      )}
 
-        <div className="flex justify-between text-xs text-neutral-400">
-          {mode === "signin" ? (
+      <div className="mt-auto pt-5">
+        <div className="mb-2 flex items-center justify-between text-[14px] font-semibold">
+          {mode === "signin" && (
             <>
-              <button onClick={() => switchMode("signup")}>Neues Konto</button>
-              <button onClick={() => switchMode("reset")}>Passwort vergessen</button>
+              <button className="min-h-11" onClick={() => go("signup")}>
+                Neues Konto
+              </button>
+              <button className="min-h-11 text-[var(--mute)]" onClick={() => go("reset")}>
+                Passwort vergessen
+              </button>
             </>
-          ) : (
-            <button onClick={() => switchMode("signin")}>Zurück zur Anmeldung</button>
+          )}
+          {mode === "signup" && (
+            <p className="text-[var(--mute)]">
+              Schon ein Konto?{" "}
+              <button className="min-h-11 px-1 font-semibold text-ink" onClick={() => go("signin")}>
+                Anmelden
+              </button>
+            </p>
           )}
         </div>
-
-        <LegalLinks className="text-center text-[11px] text-neutral-500" />
+        <LegalLinks className="text-center text-[12px] leading-[44px] text-[var(--mute)]" />
       </div>
-    </div>
+    </AuthShell>
   );
 }
 
@@ -169,10 +286,15 @@ export function NewPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-6">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-3">
-        <h1 className="text-xl font-bold">Neues Passwort</h1>
-        <Input
+    <AuthShell>
+      <form onSubmit={submit} className="mt-[19vh] space-y-3">
+        <h1 className="mb-6 text-[40px] leading-[0.95] font-black tracking-[-0.03em] [font-stretch:125%]">
+          Neues
+          <br />
+          Passwort
+        </h1>
+        <input
+          className={field}
           type="password"
           autoComplete="new-password"
           placeholder="Neues Passwort (min. 8 Zeichen)"
@@ -182,15 +304,15 @@ export function NewPasswordPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <Button type="submit" className="w-full" disabled={busy}>
+        <button type="submit" className={`${solid} bg-cream text-on-cream`} disabled={busy}>
           Speichern
-        </Button>
+        </button>
         {error && (
-          <p role="alert" className="text-sm text-red-400">
+          <p role="alert" className="text-[13px] font-semibold text-red-300">
             {error}
           </p>
         )}
       </form>
-    </div>
+    </AuthShell>
   );
 }

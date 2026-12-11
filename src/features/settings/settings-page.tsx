@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from "react";
+import { setThemePref, useThemePref, type ThemePref } from "@/lib/theme";
+import { PageHeader } from "@/components/glass/page-header";
 import { Save, Download, Check, AlertCircle, Link2, Unlink, RefreshCw } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
@@ -33,7 +35,14 @@ const STRAVA_ERROR_MESSAGES: Record<string, string> = {
   save_failed: "Verbindung konnte nicht gespeichert werden",
 };
 
+const THEME_OPTIONS: { value: ThemePref; label: string }[] = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Hell" },
+  { value: "dark", label: "Dunkel" },
+];
+
 export function SettingsPage() {
+  const themePref = useThemePref();
   const [searchParams, setSearchParams] = useSearchParams();
   const finalizedState = useRef<string | null>(null);
   const [status, setStatus] = useState<SaveStatus>("idle");
@@ -263,6 +272,7 @@ export function SettingsPage() {
         "cardio_goals",
         "custom_foods",
         "garmin_health_data",
+        "dashboard_layouts",
         // Legacy table the app no longer writes, still holding data.
         "micronutrient_log",
       ];
@@ -303,113 +313,107 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="space-y-4 p-4">
-      <h1 className="text-2xl font-bold">Einstellungen</h1>
+    <div className="space-y-6 p-4 pb-32">
+      <PageHeader className="-mx-4 -mt-4 pb-1" kicker="Profil" title="Einstellungen" />
 
       {/* Profile */}
-      <div className="rounded-xl bg-card p-4 space-y-4">
-        <p className="text-sm font-medium text-neutral-400">Profil</p>
-        <div className="space-y-1">
-          <label className="text-xs text-neutral-500">Name</label>
-          <Input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="bg-neutral-800 border-none"
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
+      <section>
+        <p className="px-1 pb-2 text-[13px] font-semibold tracking-[0.06em] text-[var(--mute)] uppercase">
+          Profil
+        </p>
+        <div className="panel space-y-4">
           <div className="space-y-1">
-            <label className="text-xs text-neutral-500">Größe (cm)</label>
-            <Input
-              type="number"
-              value={heightCm || ""}
-              onChange={(e) => setHeightCm(Number(e.target.value))}
-              className="bg-neutral-800 border-none"
-            />
+            <label className="text-xs text-neutral-500">Name</label>
+            <Input value={name} onChange={(e) => setName(e.target.value)} />
           </div>
-          <div className="space-y-1">
-            <label className="text-xs text-neutral-500">Geburtsdatum</label>
-            {/* Native date picker yields ISO dates; free text in "TT.MM.JJJJ" was
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-xs text-neutral-500">Größe (cm)</label>
+              <Input
+                type="number"
+                value={heightCm || ""}
+                onChange={(e) => setHeightCm(Number(e.target.value))}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs text-neutral-500">Geburtsdatum</label>
+              {/* Native date picker yields ISO dates; free text in "TT.MM.JJJJ" was
                 rejected by the DATE column and took the goal edits down with it. */}
-            <Input
-              type="date"
-              value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
-              className="bg-neutral-800 border-none"
-            />
+              <Input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Daily goals */}
-      <div className="rounded-xl bg-card p-4 space-y-4">
-        <p className="text-sm font-medium text-neutral-400">Tagesziele</p>
-        <p className="text-xs text-neutral-600">
-          Makros leer lassen = automatisch aus Kalorienziel und Körpergewicht. Richtwerte, keine
-          medizinische Beratung (siehe Gesundheitshinweis).
+      <section>
+        <p className="px-1 pb-2 text-[13px] font-semibold tracking-[0.06em] text-[var(--mute)] uppercase">
+          Tagesziele
         </p>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1">
-            <label className="text-xs text-neutral-500">Kalorien (kcal)</label>
-            <Input
-              type="number"
-              value={calorieGoal}
-              onChange={(e) => setCalorieGoal(Number(e.target.value))}
-              className="bg-neutral-800 border-none"
-            />
+        <div className="panel space-y-4">
+          <p className="text-xs text-neutral-600">
+            Kalorienziel ohne Sport eintragen: Kalorien aus Strava-Aktivitäten kommen am jeweiligen
+            Tag automatisch dazu. Makros leer lassen = automatisch aus Kalorienziel und
+            Körpergewicht. Richtwerte, keine medizinische Beratung (siehe Gesundheitshinweis).
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-xs text-neutral-500">Kalorien (kcal)</label>
+              <Input
+                type="number"
+                value={calorieGoal}
+                onChange={(e) => setCalorieGoal(Number(e.target.value))}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs text-neutral-500">Protein (g)</label>
+              <Input
+                type="number"
+                value={proteinGoal ?? ""}
+                onChange={(e) => setProteinGoal(e.target.value ? Number(e.target.value) : null)}
+                placeholder="Auto"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs text-neutral-500">Kohlenhydrate (g)</label>
+              <Input
+                type="number"
+                value={carbsGoal ?? ""}
+                onChange={(e) => setCarbsGoal(e.target.value ? Number(e.target.value) : null)}
+                placeholder="Auto"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs text-neutral-500">Fett (g)</label>
+              <Input
+                type="number"
+                value={fatGoal ?? ""}
+                onChange={(e) => setFatGoal(e.target.value ? Number(e.target.value) : null)}
+                placeholder="Auto"
+              />
+            </div>
           </div>
           <div className="space-y-1">
-            <label className="text-xs text-neutral-500">Protein (g)</label>
+            <label className="text-xs text-neutral-500">Wasser (ml)</label>
             <Input
               type="number"
-              value={proteinGoal ?? ""}
-              onChange={(e) => setProteinGoal(e.target.value ? Number(e.target.value) : null)}
-              placeholder="Auto"
-              className="bg-neutral-800 border-none"
-            />
-          </div>
-          <div className="space-y-1">
-            <label className="text-xs text-neutral-500">Kohlenhydrate (g)</label>
-            <Input
-              type="number"
-              value={carbsGoal ?? ""}
-              onChange={(e) => setCarbsGoal(e.target.value ? Number(e.target.value) : null)}
-              placeholder="Auto"
-              className="bg-neutral-800 border-none"
-            />
-          </div>
-          <div className="space-y-1">
-            <label className="text-xs text-neutral-500">Fett (g)</label>
-            <Input
-              type="number"
-              value={fatGoal ?? ""}
-              onChange={(e) => setFatGoal(e.target.value ? Number(e.target.value) : null)}
-              placeholder="Auto"
-              className="bg-neutral-800 border-none"
+              value={waterGoal}
+              onChange={(e) => setWaterGoal(Number(e.target.value))}
             />
           </div>
         </div>
-        <div className="space-y-1">
-          <label className="text-xs text-neutral-500">Wasser (ml)</label>
-          <Input
-            type="number"
-            value={waterGoal}
-            onChange={(e) => setWaterGoal(Number(e.target.value))}
-            className="bg-neutral-800 border-none"
-          />
-        </div>
-      </div>
+      </section>
 
       {/* Save button with status */}
       <button
         onClick={saveProfile}
         disabled={status === "saving"}
-        className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition-all active:scale-[0.98] ${
+        className={`flex w-full items-center justify-center gap-2 h-[52px] rounded-full text-[15px] font-semibold transition-all active:scale-[0.98] ${
           status === "saved"
-            ? "bg-green-500 text-black"
+            ? "bg-[var(--plate-green)] text-white"
             : status === "error"
-              ? "bg-red-500 text-white"
-              : "bg-white text-black disabled:opacity-50"
+              ? "bg-[var(--plate-red)] text-white"
+              : "bg-cream text-on-cream disabled:opacity-50"
         }`}
       >
         {status === "saving" && <Save className="h-4 w-4 animate-pulse" />}
@@ -430,98 +434,136 @@ export function SettingsPage() {
       )}
 
       {/* Connections */}
-      <div className="rounded-xl bg-card p-4 space-y-4">
-        <p className="text-sm font-medium text-neutral-400">Verbindungen</p>
-
-        {stravaMsg && (
-          <p
-            className={cn(
-              "text-xs text-center py-1 rounded-lg",
-              stravaMsg.includes("fehlgeschlagen")
-                ? "text-red-400 bg-red-500/10"
-                : "text-green-400 bg-green-500/10",
-            )}
-          >
-            {stravaMsg}
-          </p>
-        )}
-
-        {/* Strava */}
-        <div className="flex items-center gap-3 rounded-lg bg-neutral-800/50 p-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FC4C02]/20">
-            <span className="text-lg font-bold text-[#FC4C02]">S</span>
-          </div>
-          <div className="flex-1">
-            <p className="text-sm font-semibold">Strava</p>
-            {stravaStatus.connected ? (
-              <p className="text-xs text-neutral-500">Verbunden als {stravaStatus.athlete_name}</p>
-            ) : (
-              <p className="text-xs text-neutral-500">Nicht verbunden</p>
-            )}
-          </div>
-          {stravaStatus.connected ? (
-            <div className="flex gap-1.5">
-              <button
-                onClick={handleSyncStrava}
-                disabled={stravaSyncing}
-                className="rounded-lg bg-neutral-700 p-2 active:scale-[0.95]"
-              >
-                <RefreshCw
-                  className={cn("h-3.5 w-3.5 text-neutral-300", stravaSyncing && "animate-spin")}
-                />
-              </button>
-              <button
-                onClick={handleDisconnectStrava}
-                disabled={stravaLoading}
-                className="rounded-lg bg-neutral-700 p-2 active:scale-[0.95]"
-              >
-                <Unlink className="h-3.5 w-3.5 text-neutral-300" />
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={connectStrava}
-              disabled={stravaLoading}
-              className="flex items-center gap-1.5 rounded-lg bg-[#FC4C02] px-3 py-1.5 text-xs font-semibold text-white active:scale-[0.95]"
+      <section>
+        <p className="px-1 pb-2 text-[13px] font-semibold tracking-[0.06em] text-[var(--mute)] uppercase">
+          Verbindungen
+        </p>
+        <div className="panel space-y-4">
+          {stravaMsg && (
+            <p
+              className={cn(
+                "text-xs text-center py-1 rounded-lg",
+                stravaMsg.includes("fehlgeschlagen")
+                  ? "text-red-400 bg-red-500/10"
+                  : "text-green-400 bg-green-500/10",
+              )}
             >
-              <Link2 className="h-3 w-3" /> Verbinden
-            </button>
+              {stravaMsg}
+            </p>
           )}
-        </div>
 
-        {/* Garmin — synced by the local script (Garmin blocks datacenter IPs) */}
-        <div className="flex items-center gap-3 rounded-lg bg-neutral-800/50 p-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/20">
-            <span className="text-lg font-bold text-blue-400">G</span>
-          </div>
-          <div className="flex-1">
-            <p className="text-sm font-semibold">Garmin Connect</p>
-            {garminLastSync ? (
-              <p className="text-xs text-neutral-500">
-                Letzter Sync: {new Date(garminLastSync).toLocaleDateString("de-DE")}
-              </p>
+          {/* Strava */}
+          <div className="flex min-h-[56px] items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#FC4C02]">
+              <span className="text-lg font-black text-white">S</span>
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-semibold">Strava</p>
+              {stravaStatus.connected ? (
+                <p className="text-xs text-neutral-500">
+                  Verbunden als {stravaStatus.athlete_name}
+                </p>
+              ) : (
+                <p className="text-xs text-neutral-500">Nicht verbunden</p>
+              )}
+            </div>
+            {stravaStatus.connected ? (
+              <div className="flex gap-1.5">
+                <button
+                  onClick={handleSyncStrava}
+                  disabled={stravaSyncing}
+                  aria-label="Strava synchronisieren"
+                  className="grid h-11 w-11 place-items-center rounded-full bg-ink/10 active:scale-[0.95]"
+                >
+                  <RefreshCw
+                    className={cn("h-[18px] w-[18px] text-ink/85", stravaSyncing && "animate-spin")}
+                  />
+                </button>
+                <button
+                  onClick={handleDisconnectStrava}
+                  disabled={stravaLoading}
+                  aria-label="Strava trennen"
+                  className="grid h-11 w-11 place-items-center rounded-full bg-ink/10 active:scale-[0.95]"
+                >
+                  <Unlink className="h-[18px] w-[18px] text-ink/85" />
+                </button>
+              </div>
             ) : (
-              <p className="text-xs text-neutral-500">
-                Noch keine Daten · lokales Script ausführen
-              </p>
+              <button
+                onClick={connectStrava}
+                disabled={stravaLoading}
+                className="flex h-11 items-center gap-1.5 rounded-full bg-[#FC4C02] px-4 text-[13px] font-semibold text-white active:scale-[0.95]"
+              >
+                <Link2 className="h-3 w-3" /> Verbinden
+              </button>
             )}
           </div>
-          <span
-            className={cn(
-              "rounded-full px-2 py-1 text-[10px] font-medium",
-              garminLastSync ? "bg-green-500/15 text-green-400" : "bg-neutral-700 text-neutral-400",
-            )}
-          >
-            {garminLastSync ? "Aktiv" : "Inaktiv"}
-          </span>
+
+          <div className="h-px bg-ink/[0.08]" aria-hidden="true" />
+
+          {/* Garmin — synced by the local script (Garmin blocks datacenter IPs) */}
+          <div className="flex min-h-[56px] items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[var(--plate-blue)]">
+              <span className="text-lg font-black text-white">G</span>
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-semibold">Garmin Connect</p>
+              {garminLastSync ? (
+                <p className="text-xs text-neutral-500">
+                  Letzter Sync: {new Date(garminLastSync).toLocaleDateString("de-DE")}
+                </p>
+              ) : (
+                <p className="text-xs text-neutral-500">
+                  Noch keine Daten · lokales Script ausführen
+                </p>
+              )}
+            </div>
+            <span
+              className={cn(
+                "rounded-full px-2 py-1 text-[10px] font-medium",
+                garminLastSync
+                  ? "bg-green-500/15 text-green-400"
+                  : "bg-neutral-700 text-neutral-400",
+              )}
+            >
+              {garminLastSync ? "Aktiv" : "Inaktiv"}
+            </span>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section>
+        <p className="px-1 pb-2 text-[13px] font-semibold tracking-[0.06em] text-[var(--mute)] uppercase">
+          Darstellung
+        </p>
+        <div
+          role="radiogroup"
+          aria-label="Darstellung"
+          className="flex gap-1 rounded-full bg-ink/[0.06] p-1 shadow-[inset_0_0_0_0.75px_var(--color-border)]"
+        >
+          {THEME_OPTIONS.map((o) => (
+            <button
+              key={o.value}
+              type="button"
+              role="radio"
+              aria-checked={themePref === o.value}
+              onClick={() => setThemePref(o.value)}
+              className={cn(
+                "h-11 flex-1 rounded-full text-[14px] font-semibold transition-colors",
+                themePref === o.value ? "bg-cream text-on-cream" : "text-ink/65",
+              )}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* Export */}
       <button
         onClick={exportData}
         disabled={exporting}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-neutral-800 py-3 text-sm font-medium text-neutral-300 transition-all active:scale-[0.98] disabled:opacity-50"
+        className="panel flex h-[56px] w-full items-center justify-center gap-2 !py-0 text-[15px] font-semibold text-ink transition-all active:scale-[0.98] disabled:opacity-50"
       >
         <Download className="h-4 w-4" /> {exporting ? "Exportiert..." : "Daten exportieren"}
       </button>
@@ -531,72 +573,82 @@ export function SettingsPage() {
         </p>
       )}
 
-      <LegalLinks className="text-center text-xs text-neutral-500" />
+      <LegalLinks className="text-center text-[13px] leading-[44px] text-[var(--mute)]" />
 
       {/* Account */}
-      <div className="rounded-xl bg-card p-4 space-y-3">
-        <p className="text-xs text-neutral-400">Angemeldet als {session?.user.email ?? "Demo"}</p>
-        {!IS_DEMO && (
-          <button
-            onClick={() => void signOut()}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-neutral-800 py-3 text-sm font-medium text-neutral-300 transition-all active:scale-[0.98]"
-          >
-            Abmelden
-          </button>
-        )}
-        {aiConsent && (
-          <button onClick={withdrawAiConsent} className="w-full py-2 text-xs text-neutral-400">
-            KI-Zustimmung zurückziehen
-          </button>
-        )}
-        {!IS_DEMO && !deleteOpen && (
-          <button
-            onClick={() => setDeleteOpen(true)}
-            className="w-full py-2 text-xs text-red-400/80"
-          >
-            Konto löschen
-          </button>
-        )}
-        {!IS_DEMO && deleteOpen && (
-          <div className="space-y-2 rounded-lg border border-red-500/30 p-3">
-            <p className="text-xs text-neutral-300">
-              Löscht dein Konto und alle Daten endgültig. Das lässt sich nicht rückgängig machen.
-              Vorher exportieren, falls du die Daten behalten willst. Zum Bestätigen LÖSCHEN
-              eintippen.
-            </p>
-            <input
-              value={deleteWord}
-              onChange={(e) => setDeleteWord(e.target.value)}
-              aria-label="Zum Bestätigen LÖSCHEN eintippen"
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-            />
-            <div className="flex gap-2">
-              <button
-                onClick={() => {
-                  setDeleteOpen(false);
-                  setDeleteWord("");
-                  setDeleteError(null);
-                }}
-                className="flex-1 rounded-lg bg-neutral-800 py-2 text-sm text-neutral-300"
-              >
-                Abbrechen
-              </button>
-              <button
-                onClick={() => void confirmDelete()}
-                disabled={deleteWord !== "LÖSCHEN" || deleting}
-                className="flex-1 rounded-lg bg-red-600 py-2 text-sm font-medium text-white disabled:opacity-40"
-              >
-                {deleting ? "Löscht..." : "Endgültig löschen"}
-              </button>
-            </div>
-            {deleteError && (
-              <p role="alert" className="text-xs text-red-400">
-                {deleteError}
+      <section>
+        <p className="px-1 pb-2 text-[13px] font-semibold tracking-[0.06em] text-[var(--mute)] uppercase">
+          Konto
+        </p>
+        <div className="panel space-y-3">
+          <p className="text-[13px] text-[var(--mute)]">
+            Angemeldet als {session?.user.email ?? "Demo"}
+          </p>
+          {!IS_DEMO && (
+            <button
+              onClick={() => void signOut()}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink/10 text-[15px] font-semibold text-ink transition-all active:scale-[0.98]"
+            >
+              Abmelden
+            </button>
+          )}
+          {aiConsent && (
+            <button
+              onClick={withdrawAiConsent}
+              className="min-h-11 w-full text-[13px] text-[var(--mute)]"
+            >
+              KI-Zustimmung zurückziehen
+            </button>
+          )}
+          {!IS_DEMO && !deleteOpen && (
+            <button
+              onClick={() => setDeleteOpen(true)}
+              className="min-h-11 w-full text-[13px] font-semibold text-red-300"
+            >
+              Konto löschen
+            </button>
+          )}
+          {!IS_DEMO && deleteOpen && (
+            <div className="space-y-3 rounded-[18px] p-3 shadow-[inset_0_0_0_1px_rgba(224,38,58,0.45)]">
+              <p className="text-xs text-neutral-300">
+                Löscht dein Konto und alle Daten endgültig. Das lässt sich nicht rückgängig machen.
+                Vorher exportieren, falls du die Daten behalten willst. Zum Bestätigen LÖSCHEN
+                eintippen.
               </p>
-            )}
-          </div>
-        )}
-      </div>
+              <input
+                value={deleteWord}
+                onChange={(e) => setDeleteWord(e.target.value)}
+                aria-label="Zum Bestätigen LÖSCHEN eintippen"
+                className="glass-field h-[52px] w-full px-4 text-[16px]"
+              />
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    setDeleteOpen(false);
+                    setDeleteWord("");
+                    setDeleteError(null);
+                  }}
+                  className="h-11 flex-1 rounded-full bg-ink/10 text-[14px] font-semibold"
+                >
+                  Abbrechen
+                </button>
+                <button
+                  onClick={() => void confirmDelete()}
+                  disabled={deleteWord !== "LÖSCHEN" || deleting}
+                  className="h-11 flex-1 rounded-full bg-[var(--plate-red)] text-[14px] font-semibold text-white disabled:opacity-40"
+                >
+                  {deleting ? "Löscht..." : "Endgültig löschen"}
+                </button>
+              </div>
+              {deleteError && (
+                <p role="alert" className="text-xs text-red-400">
+                  {deleteError}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

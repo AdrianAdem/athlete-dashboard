@@ -9,7 +9,20 @@
     <meta http-equiv="Expires" content="0" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#0c0b0a" />
     <title>Athlete Dashboard</title>
+    <!-- Sets the theme before first paint so a light-mode start never flashes
+         dark. Same key and logic as src/lib/theme.ts. -->
+    <script>
+      (function () {
+        var p = localStorage.getItem("athlete-theme");
+        var dark =
+          p === "dark" || p === "light"
+            ? p === "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

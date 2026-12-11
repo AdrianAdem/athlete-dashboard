@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { PageHeader } from "@/components/glass/page-header";
 import { supabase } from "@/lib/supabase";
 import { uid } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -43,7 +44,7 @@ export function WeeklyReportPage() {
 
   return (
     <div className="space-y-4 p-4">
-      <h1 className="text-xl font-bold">Wochenberichte</h1>
+      <PageHeader className="-mx-4 -mt-4 pb-1" back="/sport" kicker="Pro Woche" title="Berichte" />
 
       {reports.length === 0 ? (
         <Card>

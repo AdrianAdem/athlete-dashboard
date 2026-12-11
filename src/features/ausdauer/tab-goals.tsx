@@ -32,7 +32,8 @@ function ProgressRing({
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="#222"
+        stroke="currentColor"
+        className="text-ink/10"
         strokeWidth={stroke}
       />
       <circle
@@ -174,7 +175,7 @@ export function TabGoals({ activities }: { activities: CardioActivity[] }) {
       )}
       {/* Streak */}
       {streak > 0 && weeklyGoal > 0 && (
-        <div className="flex items-center gap-3 rounded-xl bg-[#1A1A1A] px-4 py-3">
+        <div className="flex items-center gap-3 surface px-4 py-3">
           <Flame className="h-5 w-5 text-orange-400" />
           <div>
             <p className="text-sm font-bold">
@@ -192,7 +193,7 @@ export function TabGoals({ activities }: { activities: CardioActivity[] }) {
         const done = progress >= 1;
 
         return (
-          <div key={g.type} className="rounded-xl bg-[#1A1A1A] p-4">
+          <div key={g.type} className="surface p-4">
             <div className="flex items-center gap-4">
               {/* Progress ring */}
               <div className="relative shrink-0">

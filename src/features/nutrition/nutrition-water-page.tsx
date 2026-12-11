@@ -1,4 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { getBurnedCalories } from "@/lib/strava-service";
+import { PageHeader } from "@/components/glass/page-header";
+import { GlassPanel } from "@/components/glass/glass-panel";
+import { GlassButton } from "@/components/glass/glass-button";
+import { Num, de } from "@/components/glass/num";
+import { Ticks } from "@/components/glass/instruments";
+import { WidgetCard } from "@/features/dashboard/widget-card";
 import {
   Plus,
   Search,
@@ -15,7 +22,6 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
-  Calendar,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
@@ -150,7 +156,8 @@ function RingProgress({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#262626"
+          stroke="currentColor"
+          className="text-ink/10"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -302,7 +309,7 @@ function AIFreitext({
             Dein Text wird zur Schätzung an einen KI-Dienst (Anthropic, USA) gesendet. Gib keine
             Namen oder Gesundheitsangaben über andere ein. Die Ergebnisse sind Schätzungen.
           </p>
-          <button onClick={() => void giveConsent()} className="font-semibold text-white underline">
+          <button onClick={() => void giveConsent()} className="font-semibold text-ink underline">
             Verstanden, KI nutzen
           </button>
         </div>
@@ -311,14 +318,14 @@ function AIFreitext({
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder='z.B. "großer Teller Reis mit Hähnchen und Brokkoli"'
-        className="w-full rounded-xl bg-neutral-800 p-3 text-sm text-white placeholder:text-neutral-500 outline-none resize-none"
+        className="w-full rounded-xl bg-neutral-800 p-3 text-sm text-ink placeholder:text-neutral-500 outline-none resize-none"
         rows={3}
       />
       {error && <p className="text-xs text-red-500">{error}</p>}
       <button
         onClick={submit}
         disabled={consented !== true || !text.trim() || loading}
-        className="w-full rounded-xl bg-white py-2.5 text-sm font-semibold text-black disabled:opacity-30 active:scale-[0.98]"
+        className="w-full rounded-xl bg-cream py-2.5 text-sm font-semibold text-on-cream disabled:opacity-30 active:scale-[0.98]"
       >
         {loading ? "Analysiere..." : "Analysieren"}
       </button>
@@ -408,6 +415,7 @@ export function NutritionWaterPage() {
 
   // Goals
   const [calorieGoal, setCalorieGoal] = useState(2500);
+  const [burned, setBurned] = useState(0);
   const [waterGoalMl, setWaterGoalMl] = useState(3000);
   const [bodyWeight, setBodyWeight] = useState(80);
   const [macroGoals, setMacroGoals] = useState<{
@@ -422,7 +430,8 @@ export function NutritionWaterPage() {
     // briefly and not when this load fails.
     setLogs([]);
     setWaterLogs([]);
-    const [nRes, wRes, profileRes] = await Promise.all([
+    setBurned(0);
+    const [nRes, wRes, profileRes, burnedRes] = await Promise.all([
       supabase
         .from("nutrition_log")
         .select("*")
@@ -440,6 +449,13 @@ export function NutritionWaterPage() {
         .select("calorie_goal, water_goal_ml, protein_goal, carbs_goal, fat_goal")
         .eq("id", uid())
         .single(),
+      getBurnedCalories(selectedDate).then(
+        (kcal) => ({ kcal, failed: false }),
+        (err: unknown) => {
+          console.error(err);
+          return { kcal: 0, failed: true };
+        },
+      ),
     ]);
     const { data: wt } = await supabase
       .from("weight_log")
@@ -452,6 +468,8 @@ export function NutritionWaterPage() {
     if (seq !== loadSeq.current) return;
 
     if (nRes.error || wRes.error) showNotice("Daten konnten nicht geladen werden");
+    else if (burnedRes.failed) showNotice("Sport-Kalorien konnten nicht geladen werden");
+    setBurned(burnedRes.kcal);
     if (nRes.data) setLogs(nRes.data as NutritionLog[]);
     if (wRes.data) setWaterLogs(wRes.data as WaterLog[]);
     if (profileRes.data) {
@@ -474,7 +492,9 @@ export function NutritionWaterPage() {
     fetchData();
   }, [fetchData]);
 
-  const formulaGoals = calculateMacros(calorieGoal, bodyWeight);
+  // Activity calories raise the day's goal; protein stays tied to body
+  // weight, the extra lands in carbs and fat.
+  const formulaGoals = calculateMacros(calorieGoal + burned, bodyWeight);
   const goals = {
     calories: formulaGoals.calories,
     protein: macroGoals.protein ?? formulaGoals.protein,
@@ -803,93 +823,109 @@ export function NutritionWaterPage() {
       {notice && (
         <p
           role="status"
-          className="fixed inset-x-4 top-[calc(env(safe-area-inset-top,0px)+12px)] z-50 rounded-xl bg-neutral-800 px-4 py-3 text-center text-sm text-white shadow-lg"
+          className="fixed inset-x-4 top-[calc(env(safe-area-inset-top,0px)+12px)] z-50 glass-sheet rounded-2xl px-4 py-3 text-center text-sm text-ink shadow-lg"
         >
           {notice}
         </p>
       )}
-      {/* Hero card — centered ring with Gegessen / Übrig / Wasser */}
-      <div className="rounded-2xl bg-card p-5">
-        <div className="flex items-center justify-between mb-1">
-          <h1 className="text-lg font-bold">Ernährung</h1>
-          <button
+      <PageHeader
+        className="-mx-4 -mt-4 pb-1"
+        kicker="Essen & Trinken"
+        title="Ernährung"
+        actions={
+          <GlassButton
+            aria-label="Mikronährstoffe"
             onClick={() => navigate(`/ernaehrung/mikro?date=${selectedDate}`)}
-            className="flex items-center gap-1.5 rounded-lg bg-neutral-800 px-2.5 py-1.5 transition-all active:scale-95"
           >
-            <Pill className="h-3.5 w-3.5 text-emerald-400" />
-            <span className="text-[10px] font-medium text-neutral-400">Mikro</span>
-          </button>
-        </div>
+            <Pill className="h-5 w-5" aria-hidden />
+          </GlassButton>
+        }
+      />
 
-        {/* Date navigation — centered */}
-        <div className="flex items-center justify-center gap-3 mb-3">
-          <button
-            onClick={() => setSelectedDate(shiftDate(selectedDate, -1))}
-            className="rounded-lg p-1.5 transition-all active:scale-90"
-          >
-            <ChevronLeft className="h-5 w-5 text-neutral-400" />
-          </button>
-          <button
-            onClick={() => setSelectedDate(todayString())}
-            className="flex items-center gap-1.5"
-          >
-            <Calendar className="h-3.5 w-3.5 text-neutral-500" />
-            <span className="text-sm font-medium">{formatDateLabel(selectedDate)}</span>
-          </button>
-          <button
-            onClick={() => setSelectedDate(shiftDate(selectedDate, 1))}
-            className={`rounded-lg p-1.5 transition-all active:scale-90 ${isToday ? "opacity-30 pointer-events-none" : ""}`}
-          >
-            <ChevronRight className="h-5 w-5 text-neutral-400" />
-          </button>
-        </div>
+      {/* Day stepper */}
+      <div className="flex items-center justify-between rounded-full bg-ink/[0.06] p-1 shadow-[inset_0_0_0_0.75px_var(--color-border)]">
+        <button
+          type="button"
+          aria-label="Vorheriger Tag"
+          className="grid h-11 w-11 place-items-center rounded-full active:bg-ink/10"
+          onClick={() => setSelectedDate(shiftDate(selectedDate, -1))}
+        >
+          <ChevronLeft className="h-5 w-5" aria-hidden />
+        </button>
+        <button
+          type="button"
+          className="h-11 flex-1 text-[15px] font-semibold"
+          onClick={() => setSelectedDate(todayString())}
+        >
+          {formatDateLabel(selectedDate)}
+        </button>
+        <button
+          type="button"
+          aria-label="Nächster Tag"
+          disabled={isToday}
+          className="grid h-11 w-11 place-items-center rounded-full active:bg-ink/10 disabled:opacity-30"
+          onClick={() => setSelectedDate(shiftDate(selectedDate, 1))}
+        >
+          <ChevronRight className="h-5 w-5" aria-hidden />
+        </button>
+      </div>
 
-        <div className="flex items-center justify-around py-3">
-          <div className="flex flex-col items-center gap-1">
-            <span className="text-xs text-neutral-500">Gegessen</span>
-            <span className="text-xl font-bold">{totals.calories}</span>
+      {/* Hero: the home calorie widget at full size, for the selected day */}
+      <div className="h-[248px]">
+        <WidgetCard
+          color="red"
+          title="Kalorien"
+          sub={
+            burned > 0
+              ? `${formatDateLabel(selectedDate)} · +${de(burned)} Sport`
+              : formatDateLabel(selectedDate)
+          }
+          foot={
+            <>
+              <span>{remaining >= 0 ? `${de(remaining)} übrig` : `${de(-remaining)} drüber`}</span>
+              <span>
+                Wasser {(waterTotalMl / 1000).toLocaleString("de-DE", { maximumFractionDigits: 1 })}{" "}
+                L
+              </span>
+            </>
+          }
+        >
+          <div className="w-mid">
+            <Num
+              text={String(Math.round(totals.calories))}
+              unit="kcal"
+              dot={7}
+              label={`${de(Math.round(totals.calories))} kcal`}
+            />
+            <div className="w-scale" aria-label={`Ziel ${de(goals.calories)} kcal`}>
+              <span>0</span>
+              <Ticks value={goals.calories > 0 ? totals.calories / goals.calories : 0} />
+              <span>{de(goals.calories)}</span>
+            </div>
           </div>
+        </WidgetCard>
+      </div>
 
-          <RingProgress
-            value={totals.calories}
-            max={goals.calories}
-            size={120}
-            strokeWidth={8}
-            color={remaining >= 0 ? "#22c55e" : "#ef4444"}
-          >
-            <span className="text-[10px] text-neutral-500">Übrig</span>
-            <span className={`text-2xl font-bold ${remaining < 0 ? "text-red-500" : ""}`}>
-              {Math.abs(remaining)}
-            </span>
-            <span className="text-[9px] text-neutral-600">Ziel {goals.calories} kcal</span>
-          </RingProgress>
-
-          <div className="flex flex-col items-center gap-1">
-            <span className="text-xs text-neutral-500">Wasser</span>
-            <span className="text-xl font-bold">{(waterTotalMl / 1000).toFixed(1)}L</span>
-          </div>
-        </div>
-
-        {/* Macro bars — 3 column */}
-        <div className="grid grid-cols-3 gap-3 pt-2">
+      <GlassPanel>
+        <div className="grid grid-cols-3 gap-3">
           <MacroCard
             label="Kohlenhydrate"
             current={totals.carbs}
             goal={goals.carbs}
-            color="#f59e0b"
+            color="var(--plate-yellow)"
           />
           <MacroCard
             label="Protein"
             current={totals.protein}
             goal={goals.protein}
-            color="#22c55e"
+            color="var(--plate-green)"
           />
-          <MacroCard label="Fett" current={totals.fat} goal={goals.fat} color="#ef4444" />
+          <MacroCard label="Fett" current={totals.fat} goal={goals.fat} color="var(--plate-red)" />
         </div>
-      </div>
+      </GlassPanel>
 
       {/* Meal + Water tabs — pill style */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
+      <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
         {mealConfig.map((meal) => {
           const mealCal = mealTotals(meal.type);
           const isActive = activeTab === meal.type;
@@ -901,8 +937,8 @@ export function NutritionWaterPage() {
                 setShowAddForm(false);
                 resetForm();
               }}
-              className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-all ${
-                isActive ? "bg-white text-black" : "bg-card text-neutral-400"
+              className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full! px-4 text-[13px] font-semibold transition-all ${
+                isActive ? "bg-cream text-on-cream" : "surface text-ink/70"
               }`}
             >
               <meal.icon className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -917,8 +953,8 @@ export function NutritionWaterPage() {
             setShowAddForm(false);
             resetForm();
           }}
-          className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-all ${
-            activeTab === "water" ? "bg-blue-500 text-white" : "bg-card text-neutral-400"
+          className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full! px-4 text-[13px] font-semibold transition-all ${
+            activeTab === "water" ? "bg-[var(--plate-blue)] text-white" : "surface text-ink/70"
           }`}
         >
           <Droplets className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -928,13 +964,13 @@ export function NutritionWaterPage() {
 
       {activeTab === "water" ? (
         <div className="space-y-3">
-          <div className="flex flex-col items-center gap-4 rounded-2xl bg-card p-6">
+          <div className="flex flex-col items-center gap-4 surface p-6">
             <RingProgress
               value={waterTotalMl}
               max={waterGoalMl}
               size={110}
               strokeWidth={8}
-              color="#3b82f6"
+              color="var(--plate-blue)"
             >
               <Droplets className="h-5 w-5 text-blue-400" />
               <span className="text-lg font-bold">{waterTotalMl}ml</span>
@@ -954,10 +990,7 @@ export function NutritionWaterPage() {
           </div>
           <div className="space-y-1.5">
             {waterLogs.map((log) => (
-              <div
-                key={log.id}
-                className="flex items-center justify-between rounded-xl bg-card p-3 text-sm"
-              >
+              <div key={log.id} className="flex items-center justify-between surface p-3 text-sm">
                 <span>{log.amount_ml} ml</span>
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-neutral-500">
@@ -997,7 +1030,7 @@ export function NutritionWaterPage() {
           {logs
             .filter((l) => l.meal_type === activeTab)
             .map((item) => (
-              <div key={item.id} className="flex items-center gap-3 rounded-2xl bg-card p-3.5">
+              <div key={item.id} className="flex items-center gap-3 surface p-3.5">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-800">
                   <Apple className="h-5 w-5 text-neutral-500" />
                 </div>
@@ -1030,7 +1063,7 @@ export function NutritionWaterPage() {
 
           {/* Add food section */}
           {showAddForm ? (
-            <div className="rounded-xl bg-card p-4 space-y-3">
+            <div className="surface p-4 space-y-3">
               {/* Mode selector: Search / Barcode / AI */}
               {!addMode && !foodName && (
                 <>
@@ -1198,7 +1231,6 @@ export function NutritionWaterPage() {
                     value={foodName}
                     onChange={(e) => setFoodName(e.target.value)}
                     placeholder="Name"
-                    className="bg-neutral-800 border-none"
                   />
                   <div className="flex gap-2">
                     <Input
@@ -1225,7 +1257,7 @@ export function NutritionWaterPage() {
                           }}
                           className={`rounded-lg px-3 py-2 text-xs font-medium ${
                             quantityUnit === u
-                              ? "bg-white text-black"
+                              ? "bg-cream text-on-cream"
                               : "bg-neutral-800 text-neutral-400"
                           }`}
                         >
@@ -1255,7 +1287,6 @@ export function NutritionWaterPage() {
                         type="number"
                         value={baseCal || ""}
                         onChange={(e) => setBaseCal(Number(e.target.value))}
-                        className="bg-neutral-800 border-none"
                       />
                     </div>
                     <div className="space-y-1">
@@ -1265,7 +1296,6 @@ export function NutritionWaterPage() {
                         step="0.1"
                         value={baseProt || ""}
                         onChange={(e) => setBaseProt(Number(e.target.value))}
-                        className="bg-neutral-800 border-none"
                       />
                     </div>
                     <div className="space-y-1">
@@ -1275,7 +1305,6 @@ export function NutritionWaterPage() {
                         step="0.1"
                         value={baseCarbs || ""}
                         onChange={(e) => setBaseCarbs(Number(e.target.value))}
-                        className="bg-neutral-800 border-none"
                       />
                     </div>
                     <div className="space-y-1">
@@ -1285,7 +1314,6 @@ export function NutritionWaterPage() {
                         step="0.1"
                         value={baseFat || ""}
                         onChange={(e) => setBaseFat(Number(e.target.value))}
-                        className="bg-neutral-800 border-none"
                       />
                     </div>
                   </div>
@@ -1307,7 +1335,7 @@ export function NutritionWaterPage() {
                     <button
                       onClick={addEntry}
                       disabled={!foodName.trim() || saving || grams <= 0}
-                      className="flex-1 rounded-xl bg-white py-2.5 text-sm font-semibold text-black disabled:opacity-30 active:scale-[0.98]"
+                      className="flex-1 rounded-xl bg-cream py-2.5 text-sm font-semibold text-on-cream disabled:opacity-30 active:scale-[0.98]"
                     >
                       {saving ? "Speichert..." : "Hinzufügen"}
                     </button>
@@ -1325,7 +1353,7 @@ export function NutritionWaterPage() {
           ) : (
             <button
               onClick={() => setShowAddForm(true)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-card p-3 text-sm text-neutral-400 active:scale-[0.98]"
+              className="flex w-full items-center justify-center gap-2 surface p-3 text-sm text-neutral-400 active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" /> Essen hinzufügen
             </button>

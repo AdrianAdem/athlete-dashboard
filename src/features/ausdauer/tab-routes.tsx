@@ -6,7 +6,7 @@ import {
   decodePolyline,
   activityAccent,
   getPolyline,
-  CARTO_DARK_TILES,
+  cartoTiles,
   MAP_ATTRIBUTION,
 } from "./ausdauer-utils";
 
@@ -28,7 +28,7 @@ export function TabRoutes({ activities }: { activities: CardioActivity[] }) {
       attributionControl: true,
     }).setView([50.1109, 8.6821], 12);
 
-    L.tileLayer(CARTO_DARK_TILES, { maxZoom: 19, attribution: MAP_ATTRIBUTION }).addTo(map);
+    L.tileLayer(cartoTiles(), { maxZoom: 19, attribution: MAP_ATTRIBUTION }).addTo(map);
 
     // Build paired array in single pass
     const routes: RouteEntry[] = [];
@@ -92,7 +92,10 @@ export function TabRoutes({ activities }: { activities: CardioActivity[] }) {
   return (
     <div className="space-y-3">
       <div className="relative z-0 isolate h-[400px] rounded-xl overflow-hidden">
-        <div ref={mapRef} className="absolute inset-0 bg-neutral-900" />
+        <div
+          ref={mapRef}
+          className="absolute inset-0 bg-[#141312] in-data-[theme=light]:bg-[#e6e3de]"
+        />
       </div>
       <p className="text-center text-[10px] text-neutral-600">
         {routeCount} {routeCount === 1 ? "Route" : "Routen"} auf der Karte

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { PageHeader } from "@/components/glass/page-header";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -25,7 +26,7 @@ import {
   formatDuration,
   formatPace,
   formatDistance,
-  CARTO_DARK_TILES,
+  cartoTiles,
   MAP_ATTRIBUTION,
 } from "./ausdauer-utils";
 
@@ -197,7 +198,7 @@ export function ActivityDetailPage() {
       scrollWheelZoom: false,
     });
 
-    L.tileLayer(CARTO_DARK_TILES, { maxZoom: 19, attribution: MAP_ATTRIBUTION }).addTo(map);
+    L.tileLayer(cartoTiles(), { maxZoom: 19, attribution: MAP_ATTRIBUTION }).addTo(map);
 
     const line = L.polyline(coords, {
       color: "oklch(0.75 0.18 30)",
@@ -289,35 +290,28 @@ export function ActivityDetailPage() {
 
   return (
     <div className="space-y-3 p-4 pb-24">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => navigate("/ausdauer")}
-          className="rounded-lg bg-neutral-800 p-2 active:scale-95"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </button>
-        <div className="flex-1 min-w-0">
-          <h1 className="text-lg font-bold truncate">{activity.name ?? activity.activity_type}</h1>
-          <p className="text-xs text-neutral-500">
-            {new Date(activity.start_date).toLocaleDateString("de-DE", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-            {" · "}
-            {new Date(activity.start_date).toLocaleTimeString("de-DE", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}{" "}
-            Uhr
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        className="-mx-4 -mt-4 pb-1"
+        back="/ausdauer"
+        kicker={`${new Date(activity.start_date).toLocaleDateString("de-DE", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        })} · ${new Date(activity.start_date).toLocaleTimeString("de-DE", {
+          hour: "2-digit",
+          minute: "2-digit",
+        })} Uhr`}
+        title={activity.name ?? activity.activity_type}
+      />
 
       {/* Map */}
-      {hasMap && <div ref={mapRef} className="h-48 rounded-xl overflow-hidden bg-neutral-900" />}
+      {hasMap && (
+        <div
+          ref={mapRef}
+          className="h-56 overflow-hidden rounded-[22px] bg-[#141312] in-data-[theme=light]:bg-[#e6e3de]"
+        />
+      )}
 
       {/* Key stats grid */}
       <div className="grid grid-cols-3 gap-2">
@@ -390,7 +384,7 @@ export function ActivityDetailPage() {
 
       {/* HR Zone Distribution */}
       {hrStream.length > 0 && (
-        <div className="rounded-xl bg-card p-4">
+        <div className="surface p-4">
           <p className="text-xs font-medium text-neutral-400 mb-3">Herzfrequenz-Zonen</p>
           <div className="space-y-1.5">
             {HR_ZONES.map((zone, i) => {
@@ -417,7 +411,7 @@ export function ActivityDetailPage() {
 
       {/* Charts */}
       {hrStream.length > 0 && (
-        <div className="rounded-xl bg-card p-4">
+        <div className="surface p-4">
           <MiniChart
             data={hrStream as number[]}
             color="oklch(0.65 0.22 15)"
@@ -427,7 +421,7 @@ export function ActivityDetailPage() {
       )}
 
       {paceStream.length > 0 && activity.activity_type === "run" && (
-        <div className="rounded-xl bg-card p-4">
+        <div className="surface p-4">
           <MiniChart
             data={paceStream}
             color="oklch(0.70 0.17 270)"
@@ -438,7 +432,7 @@ export function ActivityDetailPage() {
       )}
 
       {altStream.length > 0 && (
-        <div className="rounded-xl bg-card p-4">
+        <div className="surface p-4">
           <MiniChart
             data={altStream as number[]}
             color="oklch(0.70 0.15 85)"
@@ -449,7 +443,7 @@ export function ActivityDetailPage() {
       )}
 
       {cadStream.length > 0 && (
-        <div className="rounded-xl bg-card p-4">
+        <div className="surface p-4">
           <MiniChart
             data={cadStream as number[]}
             color="oklch(0.72 0.14 170)"
@@ -460,7 +454,7 @@ export function ActivityDetailPage() {
       )}
 
       {velStream.length > 0 && activity.activity_type !== "run" && (
-        <div className="rounded-xl bg-card p-4">
+        <div className="surface p-4">
           <MiniChart
             data={(velStream as number[]).map((v) => v * 3.6)}
             color="oklch(0.70 0.17 270)"
@@ -472,7 +466,7 @@ export function ActivityDetailPage() {
 
       {/* Splits */}
       {splits.length > 1 && (
-        <div className="rounded-xl bg-card p-4">
+        <div className="surface p-4">
           <p className="text-xs font-medium text-neutral-400 mb-3">
             <Footprints className="inline h-3 w-3 mr-1" />
             Splits
@@ -521,7 +515,7 @@ export function ActivityDetailPage() {
 
       {/* Extra detail from Strava */}
       {detail && (
-        <div className="rounded-xl bg-card p-4 space-y-2">
+        <div className="surface p-4 space-y-2">
           <p className="text-xs font-medium text-neutral-400">Details</p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
             {(detail.average_cadence as number) > 0 && (
@@ -557,7 +551,7 @@ export function ActivityDetailPage() {
 
 function StatCard({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
   return (
-    <div className="rounded-lg bg-card p-2.5 flex flex-col gap-1">
+    <div className="surface p-2.5 flex flex-col gap-1">
       <div className="flex items-center gap-1.5">
         {icon}
         <span className="text-sm font-bold">{value}</span>

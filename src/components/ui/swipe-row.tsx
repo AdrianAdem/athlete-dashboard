@@ -16,7 +16,7 @@ export function SwipeRow({
   onDelete,
   className,
   surface = "bg-card",
-  rounded = "rounded-xl",
+  rounded = "rounded-[22px]",
 }: {
   children: ReactNode;
   onDelete: () => void;
@@ -81,7 +81,7 @@ export function SwipeRow({
         type="button"
         onClick={onDelete}
         aria-label="Löschen"
-        className="absolute inset-y-0 right-0 flex items-center justify-center overflow-hidden bg-red-500 text-white active:bg-red-600"
+        className="absolute inset-y-0 right-0 flex items-center justify-center overflow-hidden bg-[var(--plate-red)] text-white active:brightness-90"
         style={{ width: revealed }}
       >
         <Trash2 className="h-5 w-5 shrink-0" />

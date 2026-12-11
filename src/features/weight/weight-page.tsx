@@ -1,4 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
+import { useChartColors } from "@/lib/theme";
+import { PageHeader } from "@/components/glass/page-header";
+import { Num, signed } from "@/components/glass/num";
+import { Trend } from "@/components/glass/instruments";
+import { matrixNumber } from "@/components/glass/dot-matrix-glyphs";
+import { WidgetCard } from "@/features/dashboard/widget-card";
+import { GlassButton } from "@/components/glass/glass-button";
 import { Plus } from "lucide-react";
 import {
   LineChart,
@@ -47,6 +54,7 @@ function outOfRange(value: string | number, limit: { min: number; max: number })
 }
 
 export function WeightPage() {
+  const chart = useChartColors();
   const [logs, setLogs] = useState<WeightLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -175,73 +183,114 @@ export function WeightPage() {
 
   return (
     <div className="space-y-4 p-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Gewicht</h1>
-        <Dialog open={dialogOpen} onOpenChange={openDialog}>
-          <DialogTrigger asChild>
-            <Button size="sm">
-              <Plus className="mr-1 h-4 w-4" /> Eintrag
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Gewicht eintragen</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label>Gewicht (kg) *</Label>
-                <Input
-                  type="number"
-                  step="0.1"
-                  value={weight || ""}
-                  onChange={(e) => setWeight(Number(e.target.value))}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div className="space-y-1">
-                  <Label className="text-xs">Körperfett %</Label>
+      <PageHeader
+        className="-mx-4 -mt-4 pb-1"
+        back="/sport"
+        kicker="Sport"
+        title="Gewicht"
+        actions={
+          <Dialog open={dialogOpen} onOpenChange={openDialog}>
+            <DialogTrigger asChild>
+              <GlassButton aria-label="Gewicht eintragen">
+                <Plus className="h-[22px] w-[22px]" strokeWidth={2.2} aria-hidden />
+              </GlassButton>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Gewicht eintragen</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Gewicht (kg) *</Label>
                   <Input
                     type="number"
                     step="0.1"
-                    value={bodyFat}
-                    onChange={(e) => setBodyFat(e.target.value)}
+                    value={weight || ""}
+                    onChange={(e) => setWeight(Number(e.target.value))}
                   />
                 </div>
-                <div className="space-y-1">
-                  <Label className="text-xs">Muskelmasse kg</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <Label className="text-xs">Körperfett %</Label>
+                    <Input
+                      type="number"
+                      step="0.1"
+                      value={bodyFat}
+                      onChange={(e) => setBodyFat(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Muskelmasse kg</Label>
+                    <Input
+                      type="number"
+                      step="0.1"
+                      value={muscleMass}
+                      onChange={(e) => setMuscleMass(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>Bauchumfang (cm)</Label>
                   <Input
                     type="number"
                     step="0.1"
-                    value={muscleMass}
-                    onChange={(e) => setMuscleMass(e.target.value)}
+                    value={waist}
+                    onChange={(e) => setWaist(e.target.value)}
                   />
                 </div>
+                <div className="space-y-2">
+                  <Label>Notizen</Label>
+                  <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
+                </div>
+                {formError && (
+                  <p role="alert" className="text-xs text-red-400">
+                    {formError}
+                  </p>
+                )}
+                <Button onClick={addEntry} className="w-full" disabled={weight <= 0 || saving}>
+                  {saving ? "Speichert..." : "Speichern"}
+                </Button>
               </div>
-              <div className="space-y-2">
-                <Label>Bauchumfang (cm)</Label>
-                <Input
-                  type="number"
-                  step="0.1"
-                  value={waist}
-                  onChange={(e) => setWaist(e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Notizen</Label>
-                <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
-              </div>
-              {formError && (
-                <p role="alert" className="text-xs text-red-400">
-                  {formError}
-                </p>
-              )}
-              <Button onClick={addEntry} className="w-full" disabled={weight <= 0 || saving}>
-                {saving ? "Speichert..." : "Speichern"}
-              </Button>
+            </DialogContent>
+          </Dialog>
+        }
+      />
+
+      {logs.length > 0 &&
+        (() => {
+          const last = logs[logs.length - 1];
+          const change = last.weight_kg - logs[0].weight_kg;
+          return (
+            <div className="h-[236px]">
+              <WidgetCard
+                color="yellow"
+                title="Gewicht"
+                sub={new Date(`${last.date}T12:00:00`).toLocaleDateString("de-DE", {
+                  day: "numeric",
+                  month: "long",
+                })}
+                foot={
+                  <>
+                    <span>{logs.length === 1 ? "1 Eintrag" : `${logs.length} Einträge`}</span>
+                    <span>
+                      {signed(change)} kg / {range === "365" ? "1 J" : `${range} T`}
+                    </span>
+                  </>
+                }
+              >
+                <div className="w-mid">
+                  <Num
+                    text={matrixNumber(last.weight_kg, 1)}
+                    unit="kg"
+                    dot={7}
+                    label={`${matrixNumber(last.weight_kg, 1)} Kilogramm`}
+                  />
+                  <Trend values={logs.slice(-7).map((l) => l.weight_kg)} />
+                </div>
+              </WidgetCard>
             </div>
-          </DialogContent>
-        </Dialog>
-      </div>
+          );
+        })()}
 
       {/* Time range */}
       <div className="flex gap-2">
@@ -261,19 +310,20 @@ export function WeightPage() {
       <div className="flex gap-2 text-xs">
         <button
           onClick={() => setShowWeight(!showWeight)}
-          className={showWeight ? "text-blue-500 font-semibold" : "text-muted-foreground"}
+          className={showWeight ? "font-semibold" : "text-muted-foreground"}
+          style={showWeight ? { color: chart.marker } : undefined}
         >
           Gewicht
         </button>
         <button
           onClick={() => setShowFat(!showFat)}
-          className={showFat ? "text-orange-500 font-semibold" : "text-muted-foreground"}
+          className={showFat ? "text-[#ff8a1f] font-semibold" : "text-muted-foreground"}
         >
           Körperfett
         </button>
         <button
           onClick={() => setShowMuscle(!showMuscle)}
-          className={showMuscle ? "text-green-500 font-semibold" : "text-muted-foreground"}
+          className={showMuscle ? "text-[#22c866] font-semibold" : "text-muted-foreground"}
         >
           Muskelmasse
         </button>
@@ -289,16 +339,28 @@ export function WeightPage() {
           ) : (
             <ResponsiveContainer width="100%" height={250}>
               <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 10 }} />
-                <Tooltip />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis
+                  dataKey="date"
+                  tick={{ fontSize: 10, fill: chart.axis }}
+                  stroke={chart.axisLine}
+                />
+                <YAxis tick={{ fontSize: 10, fill: chart.axis }} stroke={chart.axisLine} />
+                <Tooltip
+                  contentStyle={{
+                    background: chart.tooltip.background,
+                    color: chart.tooltip.color,
+                    border: "none",
+                    borderRadius: 14,
+                    boxShadow: chart.tooltip.shadow,
+                  }}
+                />
                 <Legend />
                 {showWeight && (
                   <Line
                     type="monotone"
                     dataKey="Gewicht"
-                    stroke="#3b82f6"
+                    stroke={chart.marker}
                     strokeWidth={2}
                     dot={false}
                   />
@@ -307,7 +369,7 @@ export function WeightPage() {
                   <Line
                     type="monotone"
                     dataKey="Körperfett %"
-                    stroke="#f97316"
+                    stroke="#ff8a1f"
                     strokeWidth={2}
                     dot={false}
                   />
@@ -316,7 +378,7 @@ export function WeightPage() {
                   <Line
                     type="monotone"
                     dataKey="Muskelmasse"
-                    stroke="#22c55e"
+                    stroke="#22c866"
                     strokeWidth={2}
                     dot={false}
                   />

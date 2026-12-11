@@ -18,6 +18,23 @@ export function uid(): string {
   return currentUserId;
 }
 
+/** Reads the public auth settings; unknown counts as enabled so a network
+ *  hiccup does not hide a working provider. */
+async function providerEnabled(provider: OAuthProvider): Promise<boolean> {
+  if (IS_DEMO) return true;
+  try {
+    const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY as string },
+    });
+    if (!res.ok) return true;
+    const body = (await res.json()) as { external?: Record<string, boolean> };
+    return body.external?.[provider] !== false;
+  } catch (err) {
+    console.error("auth settings unreachable", err);
+    return true;
+  }
+}
+
 // Supabase error strings are English; map the ones users actually hit.
 function germanError(message: string): string {
   const m = message.toLowerCase();
@@ -95,6 +112,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInWithProvider = useCallback(async (provider: OAuthProvider) => {
+    // A disabled provider makes Supabase answer the redirect with a raw JSON
+    // 400 page the user cannot get back from, so ask first.
+    if (!(await providerEnabled(provider))) {
+      const name = provider === "apple" ? "Apple" : "Google";
+      return `Anmeldung mit ${name} ist noch nicht eingerichtet. Bitte mit E-Mail anmelden.`;
+    }
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider,
       // In the shell the provider page opens in the system browser sheet and

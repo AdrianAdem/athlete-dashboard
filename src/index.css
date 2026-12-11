@@ -1,32 +1,88 @@
 @import "tailwindcss";
+@import "./styles/glass.css";
 
 @theme {
   /* Dark-first premium fitness theme — warm-tinted neutrals */
   --color-background: oklch(0.145 0.006 70);
   --color-foreground: oklch(0.96 0.005 70);
-  --color-card: oklch(0.195 0.006 70);
+  /* Surfaces are translucent glass over the near-black page, as in V5. */
+  --color-card: rgb(255 255 255 / 0.055);
   --color-card-foreground: oklch(0.96 0.005 70);
-  --color-popover: oklch(0.21 0.006 70);
+  --color-popover: oklch(0.2 0.006 70);
   --color-popover-foreground: oklch(0.96 0.005 70);
-  --color-primary: oklch(0.98 0.003 70);
+  --color-primary: #f3f0ea;
   --color-primary-foreground: oklch(0.145 0.006 70);
-  --color-secondary: oklch(0.22 0.006 70);
+  --color-secondary: rgb(255 255 255 / 0.09);
   --color-secondary-foreground: oklch(0.9 0.005 70);
-  --color-muted: oklch(0.21 0.006 70);
-  --color-muted-foreground: oklch(0.55 0.008 70);
-  --color-accent: oklch(0.26 0.006 70);
+  --color-muted: rgb(255 255 255 / 0.07);
+  --color-muted-foreground: rgb(244 244 246 / 0.56);
+  --color-accent: rgb(255 255 255 / 0.12);
   --color-accent-foreground: oklch(0.96 0.005 70);
   --color-destructive: oklch(0.55 0.22 27);
   --color-destructive-foreground: oklch(0.98 0.003 70);
-  --color-border: oklch(0.26 0.006 70);
-  --color-input: oklch(0.26 0.006 70);
+  --color-border: rgb(255 255 255 / 0.1);
+  --color-input: rgb(255 255 255 / 0.16);
   --color-ring: oklch(0.98 0.003 70);
   --radius: 0.75rem;
+  /* The old pages paint chips and fields in neutral-700..900; as glass tints
+     they pick up the colour behind them like the rest of V5. */
+  --color-neutral-700: rgb(255 255 255 / 0.15);
+  --color-neutral-800: rgb(255 255 255 / 0.085);
+  --color-neutral-900: rgb(255 255 255 / 0.045);
+
+  /* Theme roles. Components use these instead of fixed white/cream so the
+     light theme only has to swap values (see [data-theme="light"] below). */
+  --color-ink: #ffffff;
+  --color-cream: #f3f0ea;
+  --color-on-cream: #0c0b0a;
 
   --color-success: oklch(0.72 0.19 145);
   --color-warning: oklch(0.75 0.18 75);
   --color-info: oklch(0.62 0.17 260);
   --color-highlight: oklch(0.78 0.16 85);
+}
+
+/* Light theme: same structure, values flipped. Set on <html> by lib/theme.ts
+   (and before first paint by the inline script in index.html). Plate colours
+   stay as they are; white type on them reads on both grounds. */
+:root {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-background: #f4f2ee;
+  --color-foreground: #141312;
+  --color-card: rgb(255 255 255 / 0.72);
+  --color-card-foreground: #141312;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #141312;
+  --color-primary: #141312;
+  --color-primary-foreground: #f4f2ee;
+  --color-secondary: rgb(20 19 18 / 0.06);
+  --color-secondary-foreground: #2c2a28;
+  --color-muted: rgb(20 19 18 / 0.05);
+  --color-muted-foreground: rgb(20 19 18 / 0.6);
+  --color-accent: rgb(20 19 18 / 0.08);
+  --color-accent-foreground: #141312;
+  --color-border: rgb(20 19 18 / 0.1);
+  --color-input: rgb(20 19 18 / 0.14);
+  --color-ring: #141312;
+  /* Old pages use the neutral scale for type; in light it runs the other
+     way so "text-neutral-400" stays a secondary grey on the pale page. */
+  --color-neutral-50: #141312;
+  --color-neutral-100: #1f1e1c;
+  --color-neutral-200: #2c2a28;
+  --color-neutral-300: #3d3b38;
+  --color-neutral-400: #57534f;
+  --color-neutral-500: #6b6762;
+  --color-neutral-600: #85817b;
+  --color-neutral-700: rgb(20 19 18 / 0.12);
+  --color-neutral-800: rgb(20 19 18 / 0.07);
+  --color-neutral-900: rgb(20 19 18 / 0.04);
+  --color-neutral-950: #f4f2ee;
+  --color-ink: #141312;
+  --color-cream: #141312;
+  --color-on-cream: #f4f2ee;
 }
 
 @layer base {
@@ -35,7 +91,11 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: -apple-system, "SF Pro Display", system-ui, sans-serif;
+    font-family:
+      "Archivo",
+      -apple-system,
+      system-ui,
+      sans-serif;
     margin: 0;
     -webkit-tap-highlight-color: transparent;
     -webkit-font-smoothing: antialiased;
@@ -97,4 +157,20 @@
 }
 .leaflet-control-attribution a {
   color: oklch(0.7 0.008 70) !important;
+}
+:root[data-theme="light"] .leaflet-control-attribution {
+  background: rgb(255 255 255 / 0.75) !important;
+  color: rgb(20 19 18 / 0.6) !important;
+}
+:root[data-theme="light"] .leaflet-control-attribution a {
+  color: rgb(20 19 18 / 0.7) !important;
+}
+
+/* Glass surface for the content blocks of the older pages (was rounded-xl bg-card). */
+@utility surface {
+  border-radius: 22px;
+  background: var(--color-card);
+  box-shadow:
+    inset 0 0 0 0.75px var(--color-border),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
 }

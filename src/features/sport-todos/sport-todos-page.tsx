@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { PageHeader } from "@/components/glass/page-header";
 import { Plus, Check, Trash2, ChevronDown, ChevronUp, X, Pencil } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { uid } from "@/lib/auth";
@@ -447,15 +448,15 @@ export function SportTodosPage() {
       {notice && (
         <p
           role="status"
-          className="fixed inset-x-4 top-[calc(env(safe-area-inset-top,0px)+12px)] z-50 rounded-xl bg-neutral-800 px-4 py-3 text-center text-sm text-white shadow-lg"
+          className="fixed inset-x-4 top-[calc(env(safe-area-inset-top,0px)+12px)] z-50 glass-sheet rounded-2xl px-4 py-3 text-center text-sm text-ink shadow-lg"
         >
           {notice}
         </p>
       )}
-      <h1 className="text-2xl font-bold">Aufgaben</h1>
+      <PageHeader className="-mx-4 -mt-4 pb-1" back="/sport" kicker="Sport" title="Aufgaben" />
 
       {/* Progress */}
-      <div className="rounded-xl bg-card p-4">
+      <div className="surface p-4">
         <div className="flex justify-between text-sm text-neutral-500 mb-2">
           <span>
             {totalDone} / {totalTasks} erledigt
@@ -464,23 +465,23 @@ export function SportTodosPage() {
         </div>
         <div className="h-2 rounded-full bg-neutral-800 overflow-hidden">
           <div
-            className="h-full rounded-full bg-white transition-all duration-300"
+            className="h-full rounded-full bg-cream transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 rounded-xl bg-card p-1">
+      <div className="flex gap-1 surface p-1">
         <button
           onClick={() => setActiveTab("routinen")}
-          className={`flex-1 rounded-lg py-2 text-sm font-medium transition-all ${activeTab === "routinen" ? "bg-white text-black" : "text-neutral-500"}`}
+          className={`flex-1 rounded-lg py-2 text-sm font-medium transition-all ${activeTab === "routinen" ? "bg-cream text-on-cream" : "text-neutral-500"}`}
         >
           Routinen ({routines.length})
         </button>
         <button
           onClick={() => setActiveTab("todos")}
-          className={`flex-1 rounded-lg py-2 text-sm font-medium transition-all ${activeTab === "todos" ? "bg-white text-black" : "text-neutral-500"}`}
+          className={`flex-1 rounded-lg py-2 text-sm font-medium transition-all ${activeTab === "todos" ? "bg-cream text-on-cream" : "text-neutral-500"}`}
         >
           Todos ({todos.length})
         </button>
@@ -590,7 +591,7 @@ export function SportTodosPage() {
 
           {/* Add routine */}
           {showAddRoutine ? (
-            <div className="rounded-xl bg-card p-4 space-y-3">
+            <div className="surface p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-medium">
                   {editingRoutineId ? "Routine bearbeiten" : "Neue Routine"}
@@ -603,7 +604,6 @@ export function SportTodosPage() {
                 value={newRoutineName}
                 onChange={(e) => setNewRoutineName(e.target.value)}
                 placeholder="Name (z.B. Scapula Routine)"
-                className="bg-neutral-800 border-none"
               />
               <div className="flex flex-wrap gap-1">
                 {(
@@ -622,7 +622,7 @@ export function SportTodosPage() {
                     onClick={() => setNewRoutineCategory(cat)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                       newRoutineCategory === cat
-                        ? "bg-white text-black"
+                        ? "bg-cream text-on-cream"
                         : "bg-neutral-800 text-neutral-400"
                     }`}
                   >
@@ -643,7 +643,7 @@ export function SportTodosPage() {
                       }
                       className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition-all ${
                         newRoutineWeekdays.includes(i)
-                          ? "bg-white text-black"
+                          ? "bg-cream text-on-cream"
                           : "bg-neutral-800 text-neutral-500"
                       }`}
                     >
@@ -748,7 +748,7 @@ export function SportTodosPage() {
               <button
                 onClick={saveRoutine}
                 disabled={!newRoutineName.trim()}
-                className="w-full rounded-xl bg-white py-2.5 text-sm font-semibold text-black disabled:opacity-30 active:scale-[0.98]"
+                className="w-full rounded-xl bg-cream py-2.5 text-sm font-semibold text-on-cream disabled:opacity-30 active:scale-[0.98]"
               >
                 {editingRoutineId ? "Speichern" : "Routine erstellen"}
               </button>
@@ -759,7 +759,7 @@ export function SportTodosPage() {
                 setEditingRoutineId(null);
                 setShowAddRoutine(true);
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-card p-3 text-sm text-neutral-400 active:scale-[0.98]"
+              className="flex w-full items-center justify-center gap-2 surface p-3 text-sm text-neutral-400 active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" /> Routine hinzufügen
             </button>
@@ -771,15 +771,15 @@ export function SportTodosPage() {
           {todos.map((todo) => (
             <div
               key={todo.id}
-              className={`flex items-center gap-3 rounded-xl bg-card p-4 transition-opacity ${todo.completed ? "opacity-60" : ""}`}
+              className={`flex items-center gap-3 surface p-4 transition-opacity ${todo.completed ? "opacity-60" : ""}`}
             >
               <button
                 onClick={() => toggleTodo(todo)}
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 transition-all ${
-                  todo.completed ? "border-white bg-white" : "border-neutral-600"
+                  todo.completed ? "border-cream bg-cream" : "border-neutral-600"
                 }`}
               >
-                {todo.completed && <Check className="h-3.5 w-3.5 text-black" />}
+                {todo.completed && <Check className="h-3.5 w-3.5 text-on-cream" />}
               </button>
               <div className="flex-1">
                 <p
@@ -800,12 +800,12 @@ export function SportTodosPage() {
 
           {/* Add todo */}
           {showAddTodo ? (
-            <div className="rounded-xl bg-card p-4 space-y-3">
+            <div className="surface p-4 space-y-3">
               <Input
                 value={newTodoTitle}
                 onChange={(e) => setNewTodoTitle(e.target.value)}
                 placeholder="Todo Titel"
-                className="bg-neutral-800 border-none"
+
                 onKeyDown={(e) => e.key === "Enter" && addTodo()}
               />
               <div className="flex gap-1">
@@ -815,7 +815,7 @@ export function SportTodosPage() {
                     onClick={() => setNewTodoPriority(p)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
                       newTodoPriority === p
-                        ? "bg-white text-black"
+                        ? "bg-cream text-on-cream"
                         : "bg-neutral-800 text-neutral-400"
                     }`}
                   >
@@ -827,7 +827,7 @@ export function SportTodosPage() {
                 <button
                   onClick={addTodo}
                   disabled={!newTodoTitle.trim()}
-                  className="flex-1 rounded-xl bg-white py-2 text-sm font-semibold text-black disabled:opacity-30"
+                  className="flex-1 rounded-xl bg-cream py-2 text-sm font-semibold text-on-cream disabled:opacity-30"
                 >
                   Erstellen
                 </button>
@@ -842,7 +842,7 @@ export function SportTodosPage() {
           ) : (
             <button
               onClick={() => setShowAddTodo(true)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-card p-3 text-sm text-neutral-400 active:scale-[0.98]"
+              className="flex w-full items-center justify-center gap-2 surface p-3 text-sm text-neutral-400 active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" /> Todo hinzufügen
             </button>

@@ -3,7 +3,13 @@ import type { CardioActivity } from "@/types/database";
 // Both licences require the credit to stay visible on the map.
 export const MAP_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>';
-export const CARTO_DARK_TILES = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+/** CARTO basemap matching the current theme. Read when a map is created;
+ *  maps live on pages other than settings, so they pick up a switch on the
+ *  next visit. */
+export function cartoTiles(): string {
+  const style = document.documentElement.dataset.theme === "light" ? "light_all" : "dark_all";
+  return `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png`;
+}
 
 export function getPolyline(a: CardioActivity): string | undefined {
   return (a.raw_data?.map as { summary_polyline?: string })?.summary_polyline;
@@ -20,19 +26,6 @@ export const activityLabels: Record<string, string> = {
   yoga: "Yoga",
   crossfit: "CrossFit",
   rowing: "Rudern",
-};
-
-export const activityIcons: Record<string, string> = {
-  run: "\u{1F3C3}",
-  ride: "\u{1F6B4}",
-  swim: "\u{1F3CA}",
-  walk: "\u{1F6B6}",
-  hike: "\u{1F97E}",
-  weight_training: "\u{1F3CB}",
-  workout: "\u{1F4AA}",
-  yoga: "\u{1F9D8}",
-  crossfit: "\u{1F3CB}",
-  rowing: "\u{1F6A3}",
 };
 
 export const activityAccent: Record<string, string> = {
@@ -80,13 +73,16 @@ export function formatDuration(sec: number): string {
 }
 
 export function formatPace(secPerKm: number): string {
-  const m = Math.floor(secPerKm / 60);
-  const s = Math.round(secPerKm % 60);
+  // Round first, so 299.6 s gives 5:00 and not 4:60.
+  const total = Math.round(secPerKm);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 export function formatDistance(meters: number): string {
-  if (meters >= 1000) return `${(meters / 1000).toFixed(1)} km`;
+  if (meters >= 1000)
+    return `${(meters / 1000).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
   return `${Math.round(meters)} m`;
 }
 
