@@ -50,8 +50,21 @@ export function GlassTabBar({
   const geometry = (i: number) => {
     const pill = pillRef.current!;
     const t = baseTabs()[i];
-    const w = t.offsetWidth;
-    const x = Math.min(Math.max(t.offsetLeft, INSET), pill.clientWidth - INSET - w);
+    // Long labels ("Ernährung") are nearly as wide as their tab; give the
+    // capsule breathing room around the text instead of hugging the tab.
+    // On narrow screens the extra room is capped so the capsule never covers
+    // a neighbour's label.
+    const tabs = baseTabs();
+    const labelOf = (el?: HTMLElement) => el?.lastElementChild as HTMLElement | undefined;
+    const label = labelOf(t);
+    const center = t.offsetLeft + t.offsetWidth / 2;
+    let half = ((label?.offsetWidth ?? 0) + 28) / 2;
+    const prev = labelOf(tabs[i - 1]);
+    const next = labelOf(tabs[i + 1]);
+    if (prev) half = Math.min(half, center - (prev.offsetLeft + prev.offsetWidth) - 4);
+    if (next) half = Math.min(half, next.offsetLeft - 4 - center);
+    const w = Math.min(pill.clientWidth - 2 * INSET, Math.max(t.offsetWidth, half * 2));
+    const x = Math.min(Math.max(center - w / 2, INSET), pill.clientWidth - INSET - w);
     return { x, w };
   };
 
@@ -105,6 +118,9 @@ export function GlassTabBar({
     if (!pill) return;
     const ro = new ResizeObserver(() => seat(current.current, false));
     ro.observe(pill);
+    // The capsule is sized from the label text, and a web font swap changes
+    // that width without resizing the pill.
+    baseTabs().forEach((t) => t.lastElementChild && ro.observe(t.lastElementChild));
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

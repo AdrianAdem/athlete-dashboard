@@ -174,7 +174,7 @@ function Training({ size, editing, data, state, reload }: WidgetProps) {
       }
     >
       <div className={cn("w-mid", size === "m" && "flex-row! justify-between!")}>
-        <Num text={String(n)} unit="Übungen" dot={5} label={`${n} Übungen`} />
+        <Num text={String(n)} dot={5} label={`${n} Übungen`} />
         <button
           type="button"
           className="w-go"
@@ -240,7 +240,7 @@ function Todos({ size, editing, data, state, reload, toggleTodo, todoError }: Wi
         ) : (
           shown.map((t) => (
             <button
-              key={t.id}
+              key={`${t.table}:${t.id}`}
               type="button"
               disabled={editing}
               onClick={() => toggleTodo(t)}

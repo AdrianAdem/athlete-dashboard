@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Check, Minus, Plus, Maximize2, SlidersHorizontal } from "lucide-react";
 import {
   DndContext,
@@ -45,7 +44,6 @@ function greeting(hour: number): string {
 }
 
 export function DashboardPage() {
-  const navigate = useNavigate();
   const { data, loading, failed, reload, toggleTodo, todoError } = useDashboardData();
   const [layout, setLayout] = useState<LayoutItem[] | null>(null);
   const [layoutFailed, setLayoutFailed] = useState(false);
@@ -74,14 +72,18 @@ export function DashboardPage() {
 
   const finish = async () => {
     setEditing(false);
-    if (!layout) return;
+    if (layout) await persist(layout);
+  };
+
+  const persist = async (next: LayoutItem[]) => {
+    setLayout(next);
     setSaveError(false);
     // "Anpassen" stays disabled until the save settles, so a rollback can
     // never discard edits made after this point.
     setSaving(true);
     try {
-      await saveLayout(layout);
-      saved.current = layout;
+      await saveLayout(next);
+      saved.current = next;
     } catch (err) {
       console.error(err);
       // Roll back to what the database holds, so the screen never lies.
@@ -156,7 +158,11 @@ export function DashboardPage() {
                 <SlidersHorizontal className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
                 <span>Anpassen</span>
               </GlassButton>
-              <GlassButton aria-label="Essen eintragen" onClick={() => navigate("/ernaehrung")}>
+              <GlassButton
+                aria-label="Widget hinzufügen"
+                disabled={!layout || layoutFailed || saving || hidden.length === 0}
+                onClick={() => setAdding(true)}
+              >
                 <Plus className="h-[22px] w-[22px]" strokeWidth={2.2} aria-hidden />
               </GlassButton>
             </>
@@ -238,8 +244,12 @@ export function DashboardPage() {
                   )}
                   onClick={() => {
                     if (!layout) return;
-                    setLayout([...layout, { id, size: WIDGET_SIZES[id][0] }]);
+                    const next = [...layout, { id, size: WIDGET_SIZES[id][0] }];
                     setAdding(false);
+                    // In edit mode "Fertig" saves; the header "+" saves right away,
+                    // or leaving the page would silently drop the new widget.
+                    if (editing) setLayout(next);
+                    else void persist(next);
                   }}
                 >
                   <Plus className="h-[18px] w-[18px]" aria-hidden />
