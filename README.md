@@ -172,6 +172,17 @@ Set these in the Supabase dashboard under **Edge Functions → Secrets**, not in
 
 Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds and publishes to GitHub Pages. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as repository secrets first.
 
+The app is moving to Cloudflare Pages (`https://athlete.latentdev.de/`). Both deployments build from the same commit: Cloudflare sets `CF_PAGES=1`, which switches the base path to `/`. Cloudflare Pages settings:
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Build command | `npm run lint && npm test && npm run build` |
+| Build output directory | `dist` |
+| Variables | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` |
+
+Do not add a `404.html`: without one, Cloudflare Pages serves `index.html` with status 200 for every app route. After the switch, set the edge function secret `APP_URL` to `https://athlete.latentdev.de` (no trailing slash) so Strava returns to the new address.
+
 <br>
 
 ## Usage
