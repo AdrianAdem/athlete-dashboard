@@ -22,6 +22,11 @@ Zuletzt geliefert (#26–#37):
 
 ## Offen
 
+Umzug zu Cloudflare Pages (`athlete.latentdev.de`, 2026-12-25):
+- Code baut für beide Ziele (`CF_PAGES=1` → Basis `/`).
+- Adrian: Cloudflare-Projekt, DNS, Supabase Redirect-URL, Secret `APP_URL`, Login und Strava prüfen, erst dann Repo privat.
+- Danach: `deploy.yml` und GitHub-Pages-Basispfad entfernen, `APP_URL`-Standard in `strava-auth` anpassen.
+
 Von Adrian am iPhone zu prüfen:
 - Ausdauer-Liste zeigt Aktivitäten mit Kartenlinie (neue Spaltenauswahl nie gegen echte DB gelaufen).
 - Training abbrechen: danach nicht unter "Letzte Trainings".

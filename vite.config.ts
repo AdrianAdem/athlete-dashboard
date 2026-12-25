@@ -6,9 +6,12 @@ import path from "path";
 const isDemo = process.env.VITE_DEMO === "1";
 // CAP=1 builds the bundle for the iOS shell, which serves it from the root.
 const isNativeBuild = process.env.CAP === "1";
+// Cloudflare Pages sets CF_PAGES=1 and serves from the domain root. GitHub Pages
+// serves under the repository name and stays the default until the move is done.
+const servedFromRoot = isNativeBuild || process.env.CF_PAGES === "1";
 
 export default defineConfig({
-  base: isNativeBuild ? "/" : "/athlete-dashboard/",
+  base: servedFromRoot ? "/" : "/athlete-dashboard/",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: [

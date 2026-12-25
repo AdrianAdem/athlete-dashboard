@@ -76,7 +76,7 @@ const LiveTrainingPage = lazy(() =>
   import("@/features/ausdauer/live-training-page").then((m) => ({ default: m.LiveTrainingPage })),
 );
 
-// "/athlete-dashboard/" on Pages, "/" inside the iOS shell.
+// "/athlete-dashboard/" on GitHub Pages, "/" on Cloudflare and inside the iOS shell.
 const ROUTER_BASENAME = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
 
 function Loading() {
