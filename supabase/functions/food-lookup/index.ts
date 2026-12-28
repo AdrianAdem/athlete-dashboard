@@ -67,7 +67,8 @@ async function hasAiConsent(userId: string): Promise<boolean> {
     .eq("kind", "ai_processing")
     .maybeSingle();
   if (error) throw new Error("Einwilligung konnte nicht geprüft werden");
-  return !!data;
+  // Same version as CONSENTS.ai_processing in src/lib/consent.ts.
+  return data?.version === "2026-12";
 }
 
 function json(body: unknown, status = 200): Response {

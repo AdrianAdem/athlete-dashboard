@@ -12,6 +12,11 @@ Zuletzt geliefert (#26–#37):
 - Ladezeiten: Queries parallel (Dashboard, Ernährung, Statistik), Tab-Code vorladen, Ausdauer-Liste nur nötige Spalten.
 - Light/Dark Mode mit Schalter System/Hell/Dunkel (aa1af75).
 
+## Einwilligung (2026-12-28)
+
+- Version "2026-12" in `src/lib/consent.ts`; `food-lookup` prüft dieselbe Version. iOS-App neu bauen, sonst zeigt sie die alten Texte.
+- Migration 021: ohne Einwilligung kein Insert/Update auf Gesundheitstabellen. `strava-sync` und `garmin-sync.mjs` prüfen selbst.
+
 ## Entscheidungen
 
 - Eigene PRs nach grüner CI automatisch mergen (Adrians Anweisung).

@@ -409,6 +409,18 @@ const supabaseHeaders = () => ({
   "Content-Type": "application/json",
 });
 
+// The service role bypasses RLS, so a withdrawn consent has to stop the sync here.
+async function requireConsent() {
+  const res = await fetchT(
+    `${SUPABASE_URL}/rest/v1/user_consents?user_id=eq.${USER_ID}&kind=eq.health_data&select=version`,
+    { headers: supabaseHeaders() },
+  );
+  if (!res.ok) throw new Error(`Supabase consent check: ${res.status}`);
+  if ((await res.json()).length === 0) {
+    throw new Error("Keine Einwilligung für Gesundheitsdaten, es wird nichts synchronisiert.");
+  }
+}
+
 async function loadExisting(date) {
   const res = await fetchT(
     `${SUPABASE_URL}/rest/v1/garmin_health_data?user_id=eq.${USER_ID}&date=eq.${date}&select=data`,
@@ -467,6 +479,7 @@ function hasMeasurements(daily) {
 
 async function main() {
   requireEnv();
+  await requireConsent();
   rotateLog();
   const days = Math.max(1, Math.min(31, parseInt(process.argv[2] ?? "7", 10) || 7));
 

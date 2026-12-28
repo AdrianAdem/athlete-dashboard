@@ -47,11 +47,14 @@ export function PrivacyPage() {
           <li>
             Gesundheitsdaten: deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a DSGVO), die du
             nach der Anmeldung in der App erteilst und die mit Version und Zeitpunkt gespeichert
-            wird. Du kannst sie jederzeit widerrufen, indem du dein Konto löschst.
+            wird. Du kannst sie jederzeit in den Einstellungen widerrufen. Dann speichert die App
+            nichts Neues mehr; exportieren und löschen kannst du weiterhin.
           </li>
           <li>
-            Optionale Funktionen (KI-Freitext, Strava): deine Einwilligung (Art. 6 Abs. 1 lit. a).
+            KI-Freitext: deine ausdrückliche Einwilligung, auch für die darin enthaltenen
+            Gesundheitsdaten (Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO).
           </li>
+          <li>Strava: deine Einwilligung (Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO).</li>
           <li>
             Betrieb, Sicherheit, Missbrauchsschutz: berechtigtes Interesse (Art. 6 Abs. 1 lit. f).
           </li>
@@ -124,8 +127,9 @@ export function PrivacyPage() {
         <p>
           Deine Daten bleiben gespeichert, bis du dein Konto löschst. Das geht in der App unter
           Einstellungen, „Konto löschen“. Dann werden dein Konto und alle zugehörigen Daten
-          endgültig gelöscht und die App versucht, den Zugriff bei Strava zu widerrufen.
-          Datensicherungen des Anbieters werden nach dessen Fristen überschrieben.
+          endgültig gelöscht und die App versucht, den Zugriff bei Strava zu widerrufen. Gelöschte
+          Daten können noch bis zu 30 Tage in verschlüsselten Datensicherungen stehen und werden
+          dann mit diesen gelöscht.
         </p>
       </Section>
 

@@ -306,11 +306,19 @@ function AIFreitext({
       {consented === false && (
         <div className="space-y-2 rounded-xl bg-neutral-800 p-3 text-xs text-neutral-300">
           <p>
-            Dein Text wird zur Schätzung an einen KI-Dienst (Anthropic, USA) gesendet. Gib keine
-            Namen oder Gesundheitsangaben über andere ein. Die Ergebnisse sind Schätzungen.
+            Dein Text kann Angaben zu Ernährung und Gesundheit enthalten. Zur Schätzung wird er an
+            Anthropic (USA) gesendet. Gib keine Namen oder Angaben über andere ein. Die Ergebnisse
+            sind Schätzungen. Widerruf jederzeit in den Einstellungen.{" "}
+            <a
+              href={`${import.meta.env.BASE_URL}datenschutz`}
+              target="_blank"
+              className="underline"
+            >
+              Datenschutz
+            </a>
           </p>
           <button onClick={() => void giveConsent()} className="font-semibold text-ink underline">
-            Verstanden, KI nutzen
+            Ich willige ein, KI nutzen
           </button>
         </div>
       )}
