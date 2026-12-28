@@ -22,6 +22,19 @@ async function requireUser(req: Request): Promise<string | null> {
   return error ? null : (data.user?.id ?? null);
 }
 
+// Imports write health data with the service role, which bypasses RLS, so the
+// consent is checked here.
+async function hasHealthConsent(userId: string): Promise<boolean> {
+  const { data, error } = await getSupabaseAdmin()
+    .from("user_consents")
+    .select("version")
+    .eq("user_id", userId)
+    .eq("kind", "health_data")
+    .maybeSingle();
+  if (error) throw new Error("Einwilligung konnte nicht geprüft werden");
+  return !!data;
+}
+
 // Ensure we have a valid access token, refresh if needed
 async function getValidToken(userId: string): Promise<{ token: string; error?: string }> {
   const supabase = getSupabaseAdmin();
@@ -364,6 +377,12 @@ serve(async (req) => {
     if (!userId) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!(await hasHealthConsent(userId))) {
+      return new Response(JSON.stringify({ error: "Einwilligung für Gesundheitsdaten fehlt" }), {
+        status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

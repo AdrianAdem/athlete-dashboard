@@ -3,9 +3,11 @@ import { uid } from "./auth";
 
 // Bump a version when its consent text changes materially; everyone is asked again.
 export const CONSENTS = {
-  health_data: "2026-11",
-  ai_processing: "2026-11",
+  health_data: "2026-12",
+  ai_processing: "2026-12",
 } as const;
+/** Fired after the health consent was withdrawn, so the gate can lock the app. */
+export const HEALTH_CONSENT_WITHDRAWN = "health-consent-withdrawn";
 export type ConsentKind = keyof typeof CONSENTS;
 
 /** True when this user has accepted the current version of this consent. */
@@ -35,4 +37,5 @@ export async function withdrawConsent(kind: ConsentKind): Promise<void> {
     .eq("user_id", uid())
     .eq("kind", kind);
   if (error) throw new Error(error.message);
+  if (kind === "health_data") window.dispatchEvent(new Event(HEALTH_CONSENT_WITHDRAWN));
 }

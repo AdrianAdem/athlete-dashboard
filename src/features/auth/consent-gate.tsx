@@ -4,7 +4,9 @@ import { AuthShell } from "./auth-shell";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { IS_DEMO } from "@/lib/demo-client";
-import { hasConsent, saveConsent } from "@/lib/consent";
+import { HEALTH_CONSENT_WITHDRAWN, hasConsent, saveConsent } from "@/lib/consent";
+import { exportUserData } from "@/lib/export-data";
+import { DeleteAccount } from "@/features/settings/delete-account";
 import { useAuth } from "@/lib/auth";
 
 type State = "checking" | "needed" | "ok" | "error";
@@ -33,6 +35,24 @@ export function ConsentGate({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, [attempt]);
+
+  useEffect(() => {
+    const lock = () => {
+      setAgreed(false);
+      setState("needed");
+    };
+    window.addEventListener(HEALTH_CONSENT_WITHDRAWN, lock);
+    return () => window.removeEventListener(HEALTH_CONSENT_WITHDRAWN, lock);
+  }, []);
+
+  const exportData = async () => {
+    setError(null);
+    try {
+      await exportUserData();
+    } catch (err) {
+      setError(`Export fehlgeschlagen: ${(err as Error).message}`);
+    }
+  };
 
   const accept = async () => {
     setBusy(true);
@@ -86,9 +106,25 @@ export function ConsentGate({ children }: { children: ReactNode }) {
       </div>
       <div className="panel space-y-4">
         <p className="text-[15px] leading-relaxed text-ink/85">
-          Die App speichert Gesundheitsdaten (Training, Ernährung, Körperwerte, Aktivitäten) in
-          deinem Konto. Dafür brauche ich deine ausdrückliche Einwilligung. Du kannst sie jederzeit
-          widerrufen, indem du dein Konto in den Einstellungen löschst.
+          Die App speichert und wertet deine Gesundheitsdaten aus, um dir Verlauf, Statistiken und
+          Tagesziele zu zeigen: Training, Ernährung, Gewicht, Aktivitäten mit Puls und Strecke und,
+          falls eingerichtet, Garmin-Werte wie Schlaf und Stress. Du kannst die Einwilligung
+          jederzeit in den Einstellungen widerrufen.
+        </p>
+        <p className="text-[13px] leading-snug text-ink/75">
+          Mehr dazu in der{" "}
+          <Link to="/datenschutz" target="_blank" className="font-semibold text-ink underline">
+            Datenschutzerklärung
+          </Link>{" "}
+          und im{" "}
+          <Link
+            to="/gesundheitshinweis"
+            target="_blank"
+            className="font-semibold text-ink underline"
+          >
+            Gesundheitshinweis
+          </Link>
+          .
         </p>
         <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-ink/75">
           <input
@@ -97,21 +133,7 @@ export function ConsentGate({ children }: { children: ReactNode }) {
             onChange={(e) => setAgreed(e.target.checked)}
             className="glass-check mt-px"
           />
-          <span>
-            Ich habe die{" "}
-            <Link to="/datenschutz" target="_blank" className="font-semibold text-ink underline">
-              Datenschutzerklärung
-            </Link>{" "}
-            und den{" "}
-            <Link
-              to="/gesundheitshinweis"
-              target="_blank"
-              className="font-semibold text-ink underline"
-            >
-              Gesundheitshinweis
-            </Link>{" "}
-            gelesen und willige in die Speicherung und Verarbeitung meiner Gesundheitsdaten ein.
-          </span>
+          <span>Ich willige ausdrücklich in die Verarbeitung dieser Gesundheitsdaten ein.</span>
         </label>
       </div>
       {error && (
@@ -135,6 +157,13 @@ export function ConsentGate({ children }: { children: ReactNode }) {
         >
           Abmelden
         </Button>
+        <button
+          onClick={() => void exportData()}
+          className="min-h-11 w-full text-[13px] text-[var(--mute)]"
+        >
+          Daten exportieren
+        </button>
+        <DeleteAccount />
       </div>
     </AuthShell>
   );

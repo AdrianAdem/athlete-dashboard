@@ -3,13 +3,13 @@ import { setThemePref, useThemePref, type ThemePref } from "@/lib/theme";
 import { PageHeader } from "@/components/glass/page-header";
 import { Download, Link2, Unlink, RefreshCw } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
-import { supabase } from "@/lib/supabase";
-import { uid, useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
 import { IS_DEMO } from "@/lib/demo-client";
-import { deleteAccount } from "@/lib/account-service";
+import { exportUserData } from "@/lib/export-data";
+import { DeleteAccount } from "./delete-account";
+import { WithdrawHealthConsent } from "./withdraw-health-consent";
 import { Browser } from "@capacitor/browser";
 import { isNative } from "@/lib/platform";
-import { saveExportFile } from "@/lib/export-file";
 import { hasConsent, withdrawConsent } from "@/lib/consent";
 import { LegalLinks } from "@/features/legal/legal-layout";
 import {
@@ -20,7 +20,7 @@ import {
   syncStravaActivities,
 } from "@/lib/strava-service";
 import { getGarminData } from "@/lib/garmin-service";
-import { cn, todayString, toLocalDateString } from "@/lib/utils";
+import { cn, toLocalDateString } from "@/lib/utils";
 
 // Reasons strava-auth puts into the redirect after a failed connect.
 const STRAVA_ERROR_MESSAGES: Record<string, string> = {
@@ -71,10 +71,6 @@ export function SettingsPage() {
       .then(() => setAiConsent(false))
       .catch((err: Error) => setErrorMsg(err.message));
   };
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleteWord, setDeleteWord] = useState("");
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportMsg, setExportMsg] = useState<string | null>(null);
 
@@ -169,75 +165,11 @@ export function SettingsPage() {
     setTimeout(() => setStravaMsg(null), 3000);
   };
 
-  // Full backup of everything the user owns. The earlier list missed routines,
-  // cardio, custom foods, the profile and Garmin data, so the "backup" silently
-  // lacked them.
-  const confirmDelete = async () => {
-    setDeleting(true);
-    setDeleteError(null);
-    try {
-      await deleteAccount();
-    } catch (err) {
-      setDeleteError((err as Error).message);
-      setDeleting(false);
-    }
-  };
-
   const exportData = async () => {
     setExporting(true);
     setExportMsg(null);
     try {
-      const byUser = [
-        "user_profiles",
-        "daily_todos",
-        "sport_todos",
-        "training_plans",
-        "training_exercises",
-        "training_logs",
-        "nutrition_log",
-        "water_log",
-        "weight_log",
-        "weekly_reports",
-        "routines",
-        "routine_logs",
-        "cardio_activities",
-        "cardio_goals",
-        "custom_foods",
-        "garmin_health_data",
-        "dashboard_layouts",
-        // Legacy table the app no longer writes, still holding data.
-        "micronutrient_log",
-      ];
-      const allData: Record<string, unknown[]> = {};
-      for (const table of byUser) {
-        // user_profiles is keyed by id; training_exercises hangs off plans.
-        const query =
-          table === "user_profiles"
-            ? supabase.from(table).select("*").eq("id", uid())
-            : table === "training_exercises"
-              ? supabase
-                  .from(table)
-                  .select("*")
-                  .in(
-                    "plan_id",
-                    ((allData.training_plans ?? []) as { id: string }[]).map((p) => p.id),
-                  )
-              : supabase.from(table).select("*").eq("user_id", uid());
-        const { data, error } = await query;
-        if (error) throw new Error(`${table}: ${error.message}`);
-        allData[table] = data ?? [];
-      }
-      // routine_items has no user_id; it belongs to the exported routines.
-      const routineIds = (allData.routines as { id: string }[]).map((r) => r.id);
-      const { data: items, error: itemsError } = await supabase
-        .from("routine_items")
-        .select("*")
-        .in("routine_id", routineIds);
-      if (itemsError) throw new Error(`routine_items: ${itemsError.message}`);
-      allData.routine_items = items ?? [];
-
-      const fileName = `athlete-dashboard-export-${todayString()}.json`;
-      await saveExportFile(fileName, JSON.stringify(allData, null, 2));
+      await exportUserData();
     } catch (err) {
       setExportMsg(`Export fehlgeschlagen: ${(err as Error).message}`);
     }
@@ -417,52 +349,11 @@ export function SettingsPage() {
               KI-Zustimmung zurückziehen
             </button>
           )}
-          {!IS_DEMO && !deleteOpen && (
-            <button
-              onClick={() => setDeleteOpen(true)}
-              className="min-h-11 w-full text-[13px] font-semibold text-red-300"
-            >
-              Konto löschen
-            </button>
-          )}
-          {!IS_DEMO && deleteOpen && (
-            <div className="space-y-3 rounded-[18px] p-3 shadow-[inset_0_0_0_1px_rgba(224,38,58,0.45)]">
-              <p className="text-xs text-neutral-300">
-                Löscht dein Konto und alle Daten endgültig. Das lässt sich nicht rückgängig machen.
-                Vorher exportieren, falls du die Daten behalten willst. Zum Bestätigen LÖSCHEN
-                eintippen.
-              </p>
-              <input
-                value={deleteWord}
-                onChange={(e) => setDeleteWord(e.target.value)}
-                aria-label="Zum Bestätigen LÖSCHEN eintippen"
-                className="glass-field h-[52px] w-full px-4 text-[16px]"
-              />
-              <div className="flex gap-2">
-                <button
-                  onClick={() => {
-                    setDeleteOpen(false);
-                    setDeleteWord("");
-                    setDeleteError(null);
-                  }}
-                  className="h-11 flex-1 rounded-full bg-ink/10 text-[14px] font-semibold"
-                >
-                  Abbrechen
-                </button>
-                <button
-                  onClick={() => void confirmDelete()}
-                  disabled={deleteWord !== "LÖSCHEN" || deleting}
-                  className="h-11 flex-1 rounded-full bg-[var(--plate-red)] text-[14px] font-semibold text-white disabled:opacity-40"
-                >
-                  {deleting ? "Löscht..." : "Endgültig löschen"}
-                </button>
-              </div>
-              {deleteError && (
-                <p role="alert" className="text-xs text-red-400">
-                  {deleteError}
-                </p>
-              )}
-            </div>
+          {!IS_DEMO && (
+            <>
+              <WithdrawHealthConsent onError={setErrorMsg} />
+              <DeleteAccount />
+            </>
           )}
         </div>
       </section>
