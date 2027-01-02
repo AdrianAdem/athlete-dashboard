@@ -6,6 +6,7 @@ import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { IS_DEMO } from "@/lib/demo-client";
 import { exportUserData } from "@/lib/export-data";
+import { CalendarConnect } from "./calendar-connect";
 import { DeleteAccount } from "./delete-account";
 import { WithdrawHealthConsent } from "./withdraw-health-consent";
 import { Browser } from "@capacitor/browser";
@@ -278,6 +279,10 @@ export function SettingsPage() {
               {garminLastSync ? "Aktiv" : "Inaktiv"}
             </span>
           </div>
+
+          <div className="h-px bg-ink/[0.08]" aria-hidden="true" />
+
+          <CalendarConnect />
         </div>
       </section>
 

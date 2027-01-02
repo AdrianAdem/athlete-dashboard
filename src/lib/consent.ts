@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import { uid } from "./auth";
+import { deleteFeedToken } from "./calendar-feed";
 
 // Bump a version when its consent text changes materially; everyone is asked again.
 export const CONSENTS = {
@@ -31,6 +32,9 @@ export async function saveConsent(kind: ConsentKind): Promise<void> {
 }
 
 export async function withdrawConsent(kind: ConsentKind): Promise<void> {
+  // The calendar link shares training data: revoke it with the consent, so that
+  // consenting again later does not silently revive it.
+  if (kind === "health_data") await deleteFeedToken();
   const { error } = await supabase
     .from("user_consents")
     .delete()

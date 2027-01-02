@@ -121,6 +121,15 @@ export function PrivacyPage() {
           bei Strava zu widerrufen. Du kannst ihn zusätzlich in deinen Strava-Einstellungen unter
           „Meine Apps“ entziehen.
         </p>
+        <p>
+          <strong>Kalender-Abo.</strong> Wenn du in den Einstellungen „Kalender verbinden“ wählst,
+          erzeugt die App einen geheimen Link. Wer ihn kennt, kann deine Trainingstage mit den Namen
+          von Trainingsplänen, Sport-Routinen und Sport-Aufgaben abrufen. Abonnierst du ihn in Apple
+          oder Google Kalender, ruft der jeweilige Anbieter (Apple, Google, auch in den USA) diese
+          Daten regelmäßig ab und speichert sie. Rechtsgrundlage ist deine Einwilligung. „Link
+          löschen“ oder der Widerruf der Einwilligung sperrt den Abruf. Bereits geladene Termine
+          entfernst du, indem du das Abo im Kalender löschst.
+        </p>
       </Section>
 
       <Section title="6. Speicherdauer und Löschung">
