@@ -8,5 +8,5 @@ export const LEGAL = {
   email: "hello@latentdev.de",
   // Shown in the imprint when the app is run under a business name.
   businessName: "Latent",
-  updated: "27. Dezember 2026",
+  updated: "2. Januar 2027",
 } as const;
